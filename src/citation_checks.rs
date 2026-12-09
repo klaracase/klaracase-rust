@@ -392,7 +392,7 @@ impl<'a> CitationChecks<'a> {
     /// Chain [`timeout`](CheckFileRequest::timeout) and
     /// [`reference_date`](CheckFileRequest::reference_date) if you need them, then call
     /// [`send`](CheckFileRequest::send). The upload and the wait are free. Only the check costs
-    /// credits, `max(2, ceil(chars / 5000))`, and it runs only when the upload is `ready`.
+    /// credits, `max(5, ceil(chars / 10000))`, and it runs only when the upload is `ready`.
     ///
     /// ```no_run
     /// use std::time::Duration;
@@ -420,7 +420,7 @@ impl<'a> CitationChecks<'a> {
 
     /// Checks the citations of a text or of an uploaded document. `POST /citation-checks`.
     ///
-    /// The call is synchronous: the answer is the finished run. It costs `max(2, ceil(chars / 5000))`
+    /// The call is synchronous: the answer is the finished run. It costs `max(5, ceil(chars / 10000))`
     /// credits. The same text again in the same credit period costs nothing more. A 429 or 503 is retried
     /// because both guarantee that nothing ran. A dropped connection is not retried; repeating the
     /// call by hand is free in the same period.

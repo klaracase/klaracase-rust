@@ -324,11 +324,11 @@ To test your own code without the network, hand the builder a `reqwest::Client` 
 
 ## Credits, API budget and limits
 
-Calls are billed in credits, to the organization the token is bound to. Search, norm and decision reads cost 1 credit. The citation graph costs 2. A data package costs 5. A citation check costs `max(2, ceil(chars / 5000))`. Coverage, facets, uploads and reading a finished run are free. Prices are on <https://klaracase.de/preise>.
+Calls are billed in credits, to the organization the token is bound to. Search costs 1 credit, decision reads cost 2 credits, and norm reads are free within the daily statute allowance. The citation graph costs 3. A data package costs 1 credit per decision (up to 10 for 10 decisions). A citation check costs `max(5, ceil(chars / 10000))` (5 credits up to 50,000 characters). Coverage, facets, uploads and reading a finished run are free. Prices are on <https://klaracase.de/preise>.
 
 One charge covers each operation, organization and subject per credit period. The same call again in the same credit period costs nothing more, on REST or on MCP. Every response carries `credits` with `metered`, `cost` and `credits_remaining`.
 
-Credits renew per credit period: the UTC calendar month for free organizations, the paid billing period for subscribers. Unused credits do not roll over.
+Credits renew per paid billing period for subscribers; Free starter credits are granted once for 30 days and do not renew. Unused credits do not roll over.
 
 The API allows 60 requests per minute per token. The three POST operations (`datapackages`, `citation_checks` and `citation_check_documents` upload) are limited to 10 per minute.
 
