@@ -5,7 +5,7 @@
     "group": "citation_checks",
     "method": "create",
     "args": {
-      "text": "Der Bundesgerichtshof hat im Urteil vom 15.11.2001 zum Az. 1 StR 185/01 entschieden, dass \u00a7 266 StGB eine Verm\u00f6gensbetreuungspflicht voraussetzt.",
+      "text": "Der Bundesgerichtshof hat im Urteil vom 15.11.2001 zum Az. 1 StR 185/01 entschieden, dass § 266 StGB eine Vermögensbetreuungspflicht voraussetzt.",
       "reference_date": "2024-05-01"
     }
   },
@@ -21,7 +21,7 @@
         "content-type": "application/json"
       },
       "json": {
-        "text": "Der Bundesgerichtshof hat im Urteil vom 15.11.2001 zum Az. 1 StR 185/01 entschieden, dass \u00a7 266 StGB eine Verm\u00f6gensbetreuungspflicht voraussetzt.",
+        "text": "Der Bundesgerichtshof hat im Urteil vom 15.11.2001 zum Az. 1 StR 185/01 entschieden, dass § 266 StGB eine Vermögensbetreuungspflicht voraussetzt.",
         "reference_date": "2024-05-01"
       }
     },
@@ -47,7 +47,7 @@
       "source": "api_v1",
       "verdict_counts.verified_corpus": 1,
       "verdict_counts.not_found": 1,
-      "unique_citations[1].canonical": "\u00a7 266a Abs. 9 StGB",
+      "unique_citations[1].canonical": "§ 266a Abs. 9 StGB",
       "unique_citations[1].verdict": "not_found",
       "findings[0].verdict": "verified_corpus",
       "findings[0].start_offset": 118,

@@ -47,7 +47,7 @@
       "source": "api_v1",
       "verdict_counts.verified_corpus": 1,
       "verdict_counts.not_found": 1,
-      "unique_citations[1].canonical": "\u00a7 266a Abs. 9 StGB",
+      "unique_citations[1].canonical": "§ 266a Abs. 9 StGB",
       "unique_citations[1].verdict": "not_found",
       "findings[0].verdict": "verified_corpus",
       "findings[0].start_offset": 118,

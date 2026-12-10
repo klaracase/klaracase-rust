@@ -57,6 +57,8 @@ async fn only_transient_errors_are_retryable() {
         (409, "document_unavailable", false),
         (422, "validation_failed", false),
         (429, "rate_limited", true),
+        (429, "volume_cap", false),
+        (429, "statute_cap", false),
         (503, "service_unavailable", true),
         (500, "server_error", false),
     ];
@@ -272,4 +274,40 @@ async fn the_two_402_refusals_read_with_their_own_typed_members() {
         Some(klaracase::InsufficientCreditsReason::ApiBudgetEmpty.into())
     );
     assert!(top_up_url.is_some());
+}
+
+#[tokio::test]
+async fn statute_cap_is_never_retried_even_with_short_retry_after() {
+    let body = problem(
+        429,
+        "statute_cap",
+        json!({
+            "scope": "user",
+            "cap": 60,
+            "resets_at": "2026-12-11T00:00:00+01:00",
+            "retry_after_seconds": 1
+        }),
+    );
+    let mut refusal = MockResponse::json(429, &body);
+    refusal
+        .headers
+        .push(("retry-after".to_owned(), "1".to_owned()));
+    let server = MockServer::start(vec![refusal], true).await;
+    let time = FakeTime::new();
+    let client = Klaracase::builder()
+        .token("klc_your_token_here")
+        .base_url(server.base_url())
+        .max_retries(3)
+        .sleeper(Arc::new(time.clone()))
+        .clock(Arc::new(time))
+        .build()
+        .unwrap();
+
+    let error = client.norms().get("§ 535 BGB").await.unwrap_err();
+
+    assert_eq!(server.requests().len(), 1, "{error}");
+    assert!(!error.is_retryable());
+    assert_eq!(error.status(), Some(429));
+    assert_eq!(error.code(), Some("statute_cap"));
+    assert_eq!(error.problem().unwrap().cap, Some(60));
 }

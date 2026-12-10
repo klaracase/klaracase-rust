@@ -25,6 +25,12 @@ pub const UNKNOWN_CODE: &str = "unknown";
 /// The `code` of a 402 answer that says the credit limit of one API key is used up.
 const TOKEN_LIMIT_REACHED_CODE: &str = "token_limit_reached";
 
+/// The `code` of a 429 answer for the daily volume cap (never retried).
+pub const VOLUME_CAP_CODE: &str = "volume_cap";
+
+/// The `code` of a 429 answer for the daily statute allowance cap (never retried).
+pub const STATUTE_CAP_CODE: &str = "statute_cap";
+
 /// The `code` of [`Error::ClientValidation`].
 pub const CLIENT_VALIDATION_CODE: &str = "client_validation";
 
@@ -381,7 +387,7 @@ pub enum Error {
         problem: Box<Problem>,
     },
 
-    /// HTTP 429. Either `rate_limited` or `volume_cap`. Nothing ran and nothing was charged.
+    /// HTTP 429. `rate_limited`, `volume_cap` or `statute_cap`. Nothing ran and nothing was charged.
     #[error("rate limited: {problem}")]
     RateLimit {
         /// Seconds the server asks you to wait.
@@ -513,20 +519,21 @@ impl Error {
 
     /// True when the same call can succeed if you send it again later.
     ///
-    /// That holds for [`Error::Transport`], [`Error::Timeout`], [`Error::RateLimit`] and
-    /// [`Error::ServiceUnavailable`]. It does not hold for a wrong token, a missing resource, bad
-    /// input, too few credits, a document that failed to extract or a body that did not decode.
+    /// That holds for [`Error::Transport`], [`Error::Timeout`], [`Error::ServiceUnavailable`] and
+    /// [`Error::RateLimit`] when the code is not a daily cap (`volume_cap` or `statute_cap`). It
+    /// does not hold for a wrong token, a missing resource, bad input, too few credits, a daily
+    /// cap, a document that failed to extract or a body that did not decode.
     /// The client already retried the call as often as [`max_retries`](crate::ClientBuilder::max_retries)
     /// allows before it returned the error.
     #[must_use]
     pub fn is_retryable(&self) -> bool {
-        matches!(
-            self,
-            Self::Transport(_)
-                | Self::Timeout(_)
-                | Self::RateLimit { .. }
-                | Self::ServiceUnavailable(_)
-        )
+        match self {
+            Self::Transport(_) | Self::Timeout(_) | Self::ServiceUnavailable(_) => true,
+            Self::RateLimit { problem, .. } => {
+                !matches!(problem.code.as_str(), VOLUME_CAP_CODE | STATUTE_CAP_CODE)
+            }
+            _ => false,
+        }
     }
 
     /// How long the server asks you to wait before you retry, if it said.

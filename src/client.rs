@@ -193,7 +193,7 @@ impl Klaracase {
                 Problem::from_answer(answer.status, api_release, &answer.headers, &answer.body);
             let error = Error::from_problem(answer.status, problem, retry_after_header);
 
-            if !matches!(answer.status, 429 | 503) || !can_retry {
+            if !matches!(answer.status, 429 | 503) || !error.is_retryable() || !can_retry {
                 return Err(error);
             }
             let stated = match &error {
