@@ -11,7 +11,10 @@ use crate::error::Error;
 use crate::open::{Open, response_struct};
 use crate::params::{check_date, check_date_range, option_setters, require_text};
 use crate::response::Response;
-use crate::types::{ArtifactType, Branch, Confidence, DocumentType, Jurisdiction, Mode, Statute};
+use crate::types::{
+    ArtifactType, Branch, Confidence, DocumentType, Jurisdiction, Lifecycle, Mode, SearchType,
+    Statute,
+};
 
 /// Parameters of [`Klaracase::search`].
 ///
@@ -64,6 +67,9 @@ pub struct CrossTypeSearchParams {
     /// Whether the server may add terms to the query. The server default is true.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bridge: Option<bool>,
+    /// Sections to search, for example `laws`, `decisions`, `guidance`. The server default is all three.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub types: Option<Vec<Open<SearchType>>>,
 }
 
 impl CrossTypeSearchParams {
@@ -83,6 +89,7 @@ impl CrossTypeSearchParams {
             cited_statutes: Vec::new(),
             limit: None,
             bridge: None,
+            types: None,
         }
     }
 
@@ -129,6 +136,26 @@ impl CrossTypeSearchParams {
         self
     }
 
+    /// Adds one search type to the `types` filter.
+    #[must_use]
+    pub fn search_type(mut self, search_type: impl Into<Open<SearchType>>) -> Self {
+        self.types
+            .get_or_insert_with(Vec::new)
+            .push(search_type.into());
+        self
+    }
+
+    /// Replaces the `types` filter.
+    #[must_use]
+    pub fn types<I>(mut self, types: I) -> Self
+    where
+        I: IntoIterator,
+        I::Item: Into<Open<SearchType>>,
+    {
+        self.types = Some(types.into_iter().map(Into::into).collect());
+        self
+    }
+
     /// Checks the shape of the input without any request: a query that is not blank, dates that are
     /// `YYYY-MM-DD`, and `date_from` not after `date_to`.
     ///
@@ -156,6 +183,9 @@ impl CrossTypeSearchParams {
         query.push_list("cited_statutes", &self.cited_statutes);
         query.push_opt("limit", &self.limit);
         query.push_opt("bridge", &self.bridge);
+        if let Some(types) = &self.types {
+            query.push_list("types", types);
+        }
         query
     }
 }
@@ -182,6 +212,10 @@ response_struct! {
         opt abbreviation: String,
         /// The law type.
         opt law_type: String,
+        /// A Fundstelle, when known.
+        opt fundstelle: String,
+        /// URL in the Klaracase corpus.
+        opt corpus_url: String,
         /// The jurisdiction code.
         opt jurisdiction: Open<Jurisdiction>,
         /// How sure the ranker is about this hit.
@@ -190,12 +224,65 @@ response_struct! {
 }
 
 response_struct! {
-    /// The two sections of a cross-type search.
+    /// One administrative guidance hit from the guidance section of a cross-type search.
+    GuidanceHit {
+        /// The artifact id.
+        req id: String,
+        /// `ADMIN_GUIDANCE`.
+        opt artifact_type: Open<ArtifactType>,
+        /// A title for display.
+        opt title: String,
+        /// The best passage, with `<mark>` tags.
+        opt snippet: String,
+        /// The matching passages.
+        list snippets: Snippet,
+        /// The place in the guidance text.
+        opt breadcrumb: String,
+        /// The abbreviation, for example `EStR`.
+        opt abbreviation: String,
+        /// The issuing authority, for example `BMF`.
+        opt issuer: String,
+        /// The guidance kind, for example `directive`.
+        opt guidance_kind: String,
+        /// Date of issue, `YYYY-MM-DD`.
+        opt issued_at: String,
+        /// The reference number (Geschäftszeichen).
+        opt reference_number: String,
+        /// The gazette citation.
+        opt gazette_cite: String,
+        /// The subject area code.
+        opt subject_area: String,
+        /// The subject area label for display.
+        opt subject_area_label: String,
+        /// A Fundstelle, when known.
+        opt fundstelle: String,
+        /// Title of the chunk.
+        opt chunk_title: String,
+        /// Whether this guidance is current.
+        opt lifecycle: Open<Lifecycle>,
+        /// Basis for the lifecycle verdict.
+        opt lifecycle_basis: String,
+        /// What superseded this text, if anything.
+        opt superseded_by: String,
+        /// Original source URL.
+        opt source_url: String,
+        /// URL in the Klaracase corpus.
+        opt corpus_url: String,
+        /// How sure the ranker is about this hit.
+        opt confidence: Open<Confidence>,
+    }
+}
+
+response_struct! {
+    /// The sections of a cross-type search.
     SearchSections {
         /// Statute hits.
         list laws: LawHit,
         /// Decision hits.
         list decisions: DecisionHit,
+        /// Guidance hits.
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        list guidance: GuidanceHit,
     }
 }
 
@@ -223,6 +310,8 @@ response_struct! {
         opt laws: SectionTotals,
         /// Totals of the decisions section.
         opt decisions: SectionTotals,
+        /// Totals of the guidance section.
+        opt guidance: SectionTotals,
     }
 }
 
@@ -351,6 +440,22 @@ impl CrossTypeSearchRequest<'_> {
         I::Item: Into<Open<Statute>>,
     {
         self.params = self.params.cited_statutes(statutes);
+        self
+    }
+
+    /// Adds one search type to the `types` filter.
+    pub fn search_type(mut self, search_type: impl Into<Open<SearchType>>) -> Self {
+        self.params = self.params.search_type(search_type);
+        self
+    }
+
+    /// Replaces the `types` filter.
+    pub fn types<I>(mut self, types: I) -> Self
+    where
+        I: IntoIterator,
+        I::Item: Into<Open<SearchType>>,
+    {
+        self.params = self.params.types(types);
         self
     }
 

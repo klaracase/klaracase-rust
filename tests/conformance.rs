@@ -13,9 +13,10 @@ use std::time::Duration;
 
 use klaracase::{
     CitationsParams, Clock, CoverageParams, CreateCitationCheckParams, CreateDatapackageParams,
-    CrossTypeSearchParams, DeprecationNotice, Depth, Error, Extras, FacetField, FacetsParams,
-    GetDecisionParams, GetNormParams, Klaracase, Response, SearchDecisionsParams, SleepFuture,
-    Sleeper, Statute, UploadParams, WaitParams,
+    CreateResearchRoomParams, CrossTypeSearchParams, DeprecationNotice, Depth, Error, Extras,
+    FacetField, FacetsParams, GetDecisionParams, GetGuidanceParams, GetNormParams, Klaracase,
+    ResearchRoomConnection, ResearchRoomGroup, Response, SearchDecisionsParams, SearchType,
+    SleepFuture, Sleeper, Statute, UploadParams, WaitParams,
 };
 use serde::Serialize;
 use serde_json::{Map, Value, json};
@@ -188,7 +189,7 @@ async fn dispatch(
             outcome(client.decisions().search_with(params).await)
         }
         (None, "search") => {
-            let params = apply!(CrossTypeSearchParams::new(a.required("query")), a, {
+            let mut params = apply!(CrossTypeSearchParams::new(a.required("query")), a, {
                 "jurisdiction" => jurisdiction(word),
                 "court" => court(text),
                 "branch" => branch(word),
@@ -201,6 +202,14 @@ async fn dispatch(
                 "bridge" => bridge(boolean),
             })
             .cited_statutes(a.list::<Statute>("cited_statutes"));
+            if let Some(types) = args.get("types").and_then(Value::as_array) {
+                let types_list: Vec<klaracase::Open<SearchType>> = types
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(Into::into)
+                    .collect();
+                params = params.types(types_list);
+            }
             outcome(client.search_with(params).await)
         }
         (Some("decisions"), "get") => {
@@ -234,6 +243,7 @@ async fn dispatch(
         (Some("norms"), "get") => {
             let params = apply!(GetNormParams::default(), a, {
                 "jurisdiction" => jurisdiction(word),
+                "as_of" => as_of(text),
             });
             outcome(
                 client
@@ -241,6 +251,47 @@ async fn dispatch(
                     .get_with(&a.required("reference"), params)
                     .await,
             )
+        }
+        (Some("guidance"), "get") => {
+            let params = apply!(GetGuidanceParams::default(), a, {
+                "section" => section(text),
+                "max_chars" => max_chars(number),
+            });
+            outcome(
+                client
+                    .guidance()
+                    .get_with(&a.required("reference"), params)
+                    .await,
+            )
+        }
+        (Some("research_rooms"), "create") => {
+            let mut params = CreateResearchRoomParams::new(a.required("question"));
+            if let Some(name) = a.string("name") {
+                params = params.name(name);
+            }
+            if let Some(sources) = args.get("sources").and_then(Value::as_array) {
+                params = params.sources(sources.iter().filter_map(Value::as_str));
+            }
+            if let Some(connections) = args.get("connections").and_then(Value::as_array) {
+                let conns: Vec<ResearchRoomConnection> =
+                    serde_json::from_value(Value::Array(connections.clone())).unwrap_or_default();
+                params = params.connections(conns);
+            }
+            if let Some(order) = a.string("order") {
+                params = params.order(order);
+            }
+            if let Some(groups) = args.get("groups").and_then(Value::as_array) {
+                let grps: Vec<ResearchRoomGroup> =
+                    serde_json::from_value(Value::Array(groups.clone())).unwrap_or_default();
+                params = params.groups(grps);
+            }
+            if let Some(curate) = a.string("curate") {
+                params = params.curate(curate);
+            }
+            if let Some(confirmed) = a.boolean("confirmed") {
+                params = params.confirmed(confirmed);
+            }
+            outcome(client.research_rooms().create(params).await)
         }
         (Some("datapackages"), "create") => {
             let ids: Vec<String> = args

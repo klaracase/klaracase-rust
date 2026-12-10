@@ -1,0 +1,49 @@
+{
+  "status": "preview",
+  "organization": {
+    "name": "Beispiel Kanzlei"
+  },
+  "question": "Wann darf der Vermieter wegen Eigenbedarfs kündigen?",
+  "name": null,
+  "counts": {
+    "sources_passed": 3,
+    "decisions": 2,
+    "norms": 1,
+    "guidance": 0,
+    "sources_dropped": 0,
+    "connections_passed": 3,
+    "connections_kept": 2,
+    "connections_dropped": 1
+  },
+  "dropped_connections": [
+    {
+      "reason": "not_in_graph",
+      "count": 1
+    }
+  ],
+  "unknown_sources": [],
+  "not_room_sources": [],
+  "price": {
+    "credits": 0,
+    "covered_by_plan": true,
+    "already_held": false,
+    "sources_included": true,
+    "allowance": {
+      "included": 3,
+      "used": 1,
+      "left": 2,
+      "period": "credit_period",
+      "next_room_credits": 0,
+      "price_after": 10
+    },
+    "says": "Covered by your plan: room 2 of 3 included this credit period. Sources included: opening a decision, norm or guidance text of the room in klaracase costs no further credits."
+  },
+  "next_step": "Show the user these counts, the target organization (Beispiel Kanzlei), and the price. Call again with the same arguments and confirmed=true only after the user says yes. Nothing was stored or charged.",
+  "api_version": "0.122.0",
+  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
+  "credits": {
+    "metered": true,
+    "cost": 0,
+    "credits_remaining": 27
+  }
+}

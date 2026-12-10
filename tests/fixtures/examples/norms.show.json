@@ -1,6 +1,7 @@
 {
   "reference": "§ 535 BGB",
   "requested_reference": "§ 535 Abs. 1 BGB",
+  "corpus_url": "https://klaracase.de/laws/0193b0c4-5f1e-7a2b-9c3d-4e5f6a7b8c9d",
   "law": {
     "id": "0193b0c4-5f1e-7a2b-9c3d-4e5f6a7b8c9d",
     "abbreviation": "BGB",
@@ -37,7 +38,10 @@
     "last_amendment_date": "2024-12-20",
     "last_amendment_date_basis": "source_stand",
     "source_fetched_at": "2026-10-05T04:17:00Z",
-    "source_last_seen_at": "2026-10-05T04:17:00Z"
+    "source_last_seen_at": "2026-10-05T04:17:00Z",
+    "as_of": null,
+    "text_held_from": "2026-10-05",
+    "text_held_until": null
   },
   "neighbours": {
     "previous": "§ 534 BGB",
@@ -53,11 +57,17 @@
     "decisions_citing_url": "/api/v1/decisions/search?cited_norm=%C2%A7%20535%20BGB",
     "self_url": "/api/v1/norms/%C2%A7%20535%20BGB"
   },
-  "api_version": "1.0.0",
+  "api_version": "0.122.0",
   "changelog_url": "https://klaracase.de/docs/mcp/changelog",
   "credits": {
     "metered": true,
-    "cost": 1,
+    "cost": 0,
     "credits_remaining": 27
+  },
+  "statutes": {
+    "remaining": 299,
+    "cap": 300,
+    "resets_at": "2026-10-06T00:00:00+02:00",
+    "scope": "user"
   }
 }

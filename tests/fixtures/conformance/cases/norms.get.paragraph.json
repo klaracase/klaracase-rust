@@ -1,11 +1,11 @@
 {
   "name": "norms.get.paragraph",
-  "description": "`§` is the UTF-8 bytes C2 A7: path `/norms/%C2%A7%20535%20BGB`.",
+  "description": "`\u00a7` is the UTF-8 bytes C2 A7: path `/norms/%C2%A7%20535%20BGB`.",
   "sdk": {
     "group": "norms",
     "method": "get",
     "args": {
-      "reference": "§ 535 BGB"
+      "reference": "\u00a7 535 BGB"
     }
   },
   "expect": {
@@ -36,18 +36,18 @@
     "assert": {
       "meta.status": 200,
       "meta.api_release": "0.95.0",
-      "reference": "§ 535 BGB",
-      "requested_reference": "§ 535 Abs. 1 BGB",
+      "reference": "\u00a7 535 BGB",
+      "requested_reference": "\u00a7 535 Abs. 1 BGB",
       "law.abbreviation": "BGB",
       "law.jurisdiction": "DE",
-      "norm.number": "§ 535",
+      "norm.number": "\u00a7 535",
       "norm.title": "Inhalt und Hauptpflichten des Mietvertrags",
       "norm.absatz_identifiers[1]": "2",
       "version.last_amendment_date": "2024-12-20",
-      "neighbours.previous": "§ 534 BGB",
-      "neighbours.next": "§ 536 BGB",
+      "neighbours.previous": "\u00a7 534 BGB",
+      "neighbours.next": "\u00a7 536 BGB",
       "links.self_url": "/api/v1/norms/%C2%A7%20535%20BGB",
-      "credits.cost": 1,
+      "credits.cost": 0,
       "credits.credits_remaining": 27
     }
   }

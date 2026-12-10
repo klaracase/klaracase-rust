@@ -27,6 +27,9 @@ pub struct GetNormParams {
     /// `DE` or `EU`. Read only when the abbreviation is ambiguous.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jurisdiction: Option<Open<Jurisdiction>>,
+    /// Optional date `YYYY-MM-DD` for historical consolidation.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<String>,
 }
 
 impl GetNormParams {
@@ -34,12 +37,15 @@ impl GetNormParams {
         direct {
             /// Picks the jurisdiction when the abbreviation is ambiguous.
             open(Jurisdiction) jurisdiction,
+            /// Sets the historical consolidation date `YYYY-MM-DD`.
+            text as_of,
         }
     }
 
     fn to_query(&self) -> Query {
         let mut query = Query::new();
         query.push_opt("jurisdiction", &self.jurisdiction);
+        query.push_opt("as_of", &self.as_of);
         query
     }
 }
@@ -101,6 +107,12 @@ response_struct! {
         opt source_fetched_at: String,
         /// When the source was last seen.
         opt source_last_seen_at: String,
+        /// The historical consolidation date if requested.
+        opt as_of: String,
+        /// Date this version's text was held from.
+        opt text_held_from: String,
+        /// Date this version's text was held until, if superseded.
+        opt text_held_until: String,
     }
 }
 
@@ -152,12 +164,28 @@ response_struct! {
 }
 
 response_struct! {
+    /// Daily statute allowance status.
+    NormStatutes {
+        /// How many statute reads remain today.
+        opt remaining: u64,
+        /// The daily cap.
+        opt cap: u64,
+        /// When the allowance resets (ISO 8601).
+        opt resets_at: String,
+        /// Scope of the allowance.
+        opt scope: String,
+    }
+}
+
+response_struct! {
     /// The answer of [`Norms::get`].
     Norm {
         /// The reference as the corpus spells it.
         req reference: String,
         /// The reference you asked for.
         opt requested_reference: String,
+        /// URL in the Klaracase corpus.
+        opt corpus_url: String,
         /// The statute.
         opt law: NormLaw,
         /// The text of the norm.
@@ -176,6 +204,8 @@ response_struct! {
         opt changelog_url: String,
         /// What the call cost.
         opt credits: Credits,
+        /// Daily statute allowance status.
+        opt statutes: NormStatutes,
     }
 }
 

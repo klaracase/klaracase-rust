@@ -98,7 +98,7 @@
       "EMRK"
     ]
   },
-  "api_version": "1.0.0",
+  "api_version": "0.122.0",
   "changelog_url": "https://klaracase.de/docs/mcp/changelog",
   "credits": {
     "metered": true,

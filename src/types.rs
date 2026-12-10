@@ -153,6 +153,12 @@ wire_enum! {
         LawType => "law_type",
         /// Norms cited by decisions. Needs the `norm` parameter.
         CitedNorms => "cited_norms",
+        /// Administrative guidance issuers.
+        Issuer => "issuer",
+        /// Administrative guidance kinds.
+        GuidanceKind => "guidance_kind",
+        /// Administrative guidance subject areas.
+        SubjectArea => "subject_area",
     }
 }
 
@@ -284,6 +290,20 @@ wire_enum! {
         Decision => "DECISION",
         /// A statute.
         Law => "LAW",
+        /// Administrative guidance.
+        AdminGuidance => "ADMIN_GUIDANCE",
+    }
+}
+
+wire_enum! {
+    /// A section of a cross-type search.
+    SearchType {
+        /// Statutes.
+        Laws => "laws",
+        /// Court decisions.
+        Decisions => "decisions",
+        /// Administrative guidance.
+        Guidance => "guidance",
     }
 }
 

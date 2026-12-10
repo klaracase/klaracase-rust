@@ -1,11 +1,11 @@
 {
   "name": "norms.get.absatz_reference",
-  "description": "A reference with a subdivision: `§ 626 Abs. 2 BGB`.",
+  "description": "A reference with a subdivision: `\u00a7 626 Abs. 2 BGB`.",
   "sdk": {
     "group": "norms",
     "method": "get",
     "args": {
-      "reference": "§ 626 Abs. 2 BGB"
+      "reference": "\u00a7 626 Abs. 2 BGB"
     }
   },
   "expect": {
@@ -36,7 +36,7 @@
     "assert": {
       "meta.status": 200,
       "meta.api_release": "0.95.0",
-      "credits.cost": 1
+      "credits.cost": 0
     }
   }
 }

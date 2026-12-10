@@ -9,6 +9,18 @@ All notable changes to this crate are documented here. The format follows
 The first release is not tagged yet, so these entries describe 0.1.0 as a whole. The list ends with
 the changes made to the first draft.
 
+### Added for API 0.122.0
+
+- API 0.122.0: `client.guidance().get(reference)` and `client.guidance().get_with(reference, params)` for `GET /guidance/{reference}` to read German administrative tax guidance (BMF letters, Richtlinien, Erlasse). `GetGuidanceParams` supports `section` and `max_chars`. Response struct `Guidance` models all documented fields and preserves unknown keys in `extra`.
+- API 0.122.0: `client.research_rooms().create(params)` for `POST /research-rooms`. `CreateResearchRoomParams` supports `question`, `sources`, `name`, `connections`, `order`, `groups`, `curate`, and `confirmed`. Response struct `ResearchRoom` covers both preview and stored shapes and preserves unknown keys in `extra`.
+- API 0.122.0: `CrossTypeSearchParams::types` query filter, serialized as `types[]=...`, supporting `laws`, `decisions`, and `guidance`.
+- API 0.122.0: Cross-type search response adds `sections.guidance` (`GuidanceHit`) and `section_totals.guidance`.
+- API 0.122.0: `GetNormParams::as_of` query parameter (`YYYY-MM-DD`) for historical consolidation checks.
+- API 0.122.0: `FacetField` adds `Issuer`, `GuidanceKind`, and `SubjectArea` variants.
+- API 0.122.0: `DecisionHit` adds `fundstelle`, `corpus_url`, and `source_url`. `Decision` adds `fundstelle`, `corpus_url`, and `source_url`. `LawHit` adds `fundstelle` and `corpus_url`. `Norm` adds `corpus_url` and `statutes` (`NormStatutes`). `NormVersion` adds `as_of`, `text_held_from`, and `text_held_until`. `Credits` adds `included`, `covered_by`, and `refinements_left`.
+- `examples/agent_tools.rs`: adds `get_guidance` and `create_research_room` tool definitions and dispatch.
+- Fixtures and tests: sync `CONTRACT.md` and example JSON bodies from API contract 0.122.0; update round-trip tests to 14 operations.
+
 ### Added for API 0.96.0
 
 - API 0.96.0, additive: `Credits::api_budget: Option<ApiBudget>` with `cents`, `rate_cents_per_credit` and

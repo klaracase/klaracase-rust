@@ -4,7 +4,8 @@
 
 use klaracase::{
     CitationsParams, CoverageParams, CreateCitationCheckParams, CreateDatapackageParams,
-    CrossTypeSearchParams, FacetsParams, GetDecisionParams, GetNormParams, SearchDecisionsParams,
+    CreateResearchRoomParams, CrossTypeSearchParams, FacetsParams, GetDecisionParams,
+    GetGuidanceParams, GetNormParams, SearchDecisionsParams,
 };
 use schemars::{JsonSchema, schema_for};
 use serde_json::{Value, json};
@@ -36,6 +37,11 @@ fn every_params_type_has_an_object_schema() {
         (
             "CreateCitationCheckParams",
             schema_of::<CreateCitationCheckParams>(),
+        ),
+        ("GetGuidanceParams", schema_of::<GetGuidanceParams>()),
+        (
+            "CreateResearchRoomParams",
+            schema_of::<CreateResearchRoomParams>(),
         ),
     ] {
         assert_eq!(schema["type"], "object", "{name}");
@@ -104,4 +110,37 @@ fn a_citation_check_needs_text_or_a_document_id() {
     for field in ["text", "document_id", "reference_date"] {
         assert!(properties.contains_key(field), "missing `{field}`");
     }
+}
+
+#[test]
+fn the_cross_type_search_schema_names_types() {
+    let schema = schema_of::<CrossTypeSearchParams>();
+    let properties = schema["properties"].as_object().unwrap();
+    assert!(properties.contains_key("types"), "missing `types`");
+}
+
+#[test]
+fn the_norm_schema_names_as_of() {
+    let schema = schema_of::<GetNormParams>();
+    let properties = schema["properties"].as_object().unwrap();
+    assert!(properties.contains_key("as_of"), "missing `as_of`");
+}
+
+#[test]
+fn the_research_room_schema_has_required_question() {
+    let schema = schema_of::<CreateResearchRoomParams>();
+    let properties = schema["properties"].as_object().unwrap();
+    for field in [
+        "question",
+        "sources",
+        "name",
+        "connections",
+        "order",
+        "groups",
+        "curate",
+        "confirmed",
+    ] {
+        assert!(properties.contains_key(field), "missing `{field}`");
+    }
+    assert_eq!(schema["required"], json!(["question"]));
 }

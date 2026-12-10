@@ -18,6 +18,12 @@ response_struct! {
         /// The plan credits left in the credit period after the call. It never counts the API
         /// budget.
         opt credits_remaining: i64,
+        /// Whether the call was included in an existing charge or allowance.
+        opt included: bool,
+        /// The operation that covered this call, if included.
+        opt covered_by: String,
+        /// How many search refinements remain for this query in the credit period.
+        opt refinements_left: u64,
         /// The prepaid API budget after the call. `None` when the organization has no budget and may
         /// not load one: the key is absent then, never `null`.
         opt api_budget: ApiBudget,

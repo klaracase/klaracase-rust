@@ -43,7 +43,7 @@
       "served_direction": "both",
       "pagination.page_size": 25,
       "pagination.max_page": 20,
-      "credits.cost": 2,
+      "credits.cost": 3,
       "credits.credits_remaining": 25
     }
   }

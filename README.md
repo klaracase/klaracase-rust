@@ -65,7 +65,7 @@ async fn main() -> Result<(), klaracase::Error> {
 }
 ```
 
-Search, read and graph calls come in two forms. The short form takes what you must give and returns a request with setters: `client.decisions().search("Untreue").court("BGH").send().await`. `client.decisions().get(id)` and `client.norms().get(reference)` take no parameters. The long form takes a ready parameter struct: `search_with(params)`, `get_with(id, params)`. Use it when you build the parameters elsewhere, or read them from JSON.
+Search, read and graph calls come in two forms. The short form takes what you must give and returns a request with setters: `client.decisions().search("Untreue").court("BGH").send().await`. `client.decisions().get(id)`, `client.norms().get(reference)` and `client.guidance().get(reference)` take no parameters. The long form takes a ready parameter struct: `search_with(params)`, `get_with(id, params)`. Use it when you build the parameters elsewhere, or read them from JSON.
 
 A response dereferences to its typed body, so `found.results` works. `found.meta` holds the HTTP status, the API release and `request_duration`, the time of the final HTTP attempt (earlier attempts and the waits between them are not counted). `found.credits` says what the call cost. Keys the crate does not model stay in the `extra` map of the struct that held them. `found.raw()` returns the whole answer as `serde_json::Value`, as the server sent it.
 
@@ -422,7 +422,7 @@ Without the feature the client emits nothing. Set a subscriber in your program a
 
 The `schemars` feature derives `JsonSchema` for every request parameter struct and every request enum. You can turn the schemas into tool definitions for a model, and run the model's calls with the same types. A schema lists the values this crate knows for a closed list, so a model sees the choices. The server may accept more.
 
-`examples/agent_tools.rs` is a complete, small example. It builds five tool definitions from the schemas, runs a call by name, and keeps the answers short: `get_decision` returns at most 4000 characters of text unless the model asks for more, and `check_citations` returns the verdict counts, the unique citations and one short entry per finding. A failed call becomes `{"error": {"code", "status", "detail", "retry_after_seconds"}}`, which a model can read.
+`examples/agent_tools.rs` is a complete, small example. It builds seven tool definitions from the schemas, runs a call by name, and keeps the answers short: `get_decision` returns at most 4000 characters of text unless the model asks for more, and `check_citations` returns the verdict counts, the unique citations and one short entry per finding. A failed call becomes `{"error": {"code", "status", "detail", "retry_after_seconds"}}`, which a model can read.
 
 ```sh
 cargo run --example agent_tools --features schemars

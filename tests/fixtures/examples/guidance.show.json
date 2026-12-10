@@ -1,0 +1,49 @@
+{
+  "id": "01a1af08-3e92-7003-a911-da35965dec12",
+  "artifact_type": "ADMIN_GUIDANCE",
+  "requested_reference": "R 4.5 EStR",
+  "fundstelle": "R 4.5 EStR",
+  "title": "Einkommensteuer-Richtlinien 2012",
+  "abbreviation": "EStR",
+  "issuer": "BMF",
+  "guidance_kind": "directive",
+  "issued_at": "2012-12-16",
+  "reference_number": null,
+  "gazette_cite": "BStBl I 2012 Sondernummer 1",
+  "subject_area": "Einkommensteuer",
+  "subject_area_label": "Einkommensteuer",
+  "valid_from": "2012-01-01",
+  "lifecycle": "current",
+  "lifecycle_basis": "none_recorded",
+  "supersedes": null,
+  "superseded_by": null,
+  "source_url": "https://esth.bundesfinanzministerium.de/lsth/2024/A-Einkommensteuergesetz/II-Einkommen/2-Steuerfreie-Einnahmen/Paragraf-4/r4.5.html",
+  "corpus_url": "https://klaracase.de/guidance/01a1af08-3e92-7003-a911-da35965dec12#anchor-r-4-5",
+  "attribution": "Bundesministerium der Finanzen, Amtliche Handbücher (…bundesfinanzministerium.de)",
+  "scope": "section",
+  "section": {
+    "anchor": "R 4.5",
+    "title": "Einnahmenüberschussrechnung"
+  },
+  "text": "(1) Der Steuerpflichtige kann als Gewinn den Überschuss der Betriebseinnahmen über die Betriebsausgaben ansetzen, wenn er auf Grund gesetzlicher Vorschriften nicht verpflichtet ist, Bücher zu führen und regelmäßig Abschlüsse zu machen.\n\n(2) Bei der Gewinnermittlung nach § 4 Abs. 3 EStG sind die Betriebseinnahmen und die Betriebsausgaben nach den Grundsätzen des § 11 EStG zu erfassen.",
+  "text_length": 386,
+  "truncated": false,
+  "version": {
+    "id": "01a1af08-3ea6-72d0-93a8-60822d418bc9",
+    "source_fetched_at": "2026-10-28T03:12:00Z",
+    "text_held_from": "2026-10-28",
+    "text_held_until": null
+  },
+  "links": {
+    "self_url": "/api/v1/guidance/01a1af08-3e92-7003-a911-da35965dec12?section=R%204.5"
+  },
+  "api_version": "0.122.0",
+  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
+  "credits": {
+    "metered": true,
+    "cost": 1,
+    "credits_remaining": 19,
+    "included": false,
+    "covered_by": null
+  }
+}

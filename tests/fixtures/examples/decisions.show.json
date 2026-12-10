@@ -3,6 +3,9 @@
   "aktenzeichen": "1 StR 185/01",
   "court": "BGH",
   "date": "2001-11-15",
+  "fundstelle": "BGH, Urt. v. 15.11.2001 – 1 StR 185/01",
+  "corpus_url": "https://klaracase.de/decisions/0193b0c4-5f1e-7a2b-9c3d-4e5f6a7b8c9d",
+  "source_url": "https://www.rechtsprechung-im-internet.de/jportal/?quelle=jlink&docid=KORE300542001&psml=bsjrsprod.psml&max=true",
   "jurisdiction": "DE",
   "metadata": {
     "document_type": "Urteil",
@@ -29,11 +32,11 @@
   },
   "available_range_scope": "decision",
   "has_rn_anchors": true,
-  "api_version": "1.0.0",
+  "api_version": "0.122.0",
   "changelog_url": "https://klaracase.de/docs/mcp/changelog",
   "credits": {
     "metered": true,
-    "cost": 1,
+    "cost": 2,
     "credits_remaining": 27
   }
 }

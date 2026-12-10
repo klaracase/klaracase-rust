@@ -17,6 +17,8 @@ use common::{MockResponse, MockServer};
 const DECISION_BODY: &str = include_str!("fixtures/examples/decisions.show.json");
 const CHECK_BODY: &str = include_str!("fixtures/examples/citation-checks.show.json");
 const SEARCH_BODY: &str = include_str!("fixtures/examples/decisions.search.json");
+const GUIDANCE_BODY: &str = include_str!("fixtures/examples/guidance.show.json");
+const ROOM_BODY: &str = include_str!("fixtures/examples/research-rooms.store.json");
 const BUDGET_BODY: &str =
     include_str!("fixtures/conformance/bodies/decisions.search.api_budget.json");
 const TOKEN_LIMIT: &str = include_str!("fixtures/conformance/problems/token_limit_reached.json");
@@ -45,7 +47,9 @@ fn definitions_are_flat_objects_with_names_and_descriptions() {
             "get_decision",
             "get_norm",
             "check_citations",
-            "cross_type_search"
+            "cross_type_search",
+            "get_guidance",
+            "create_research_room",
         ]
     );
     for tool in &tools {
@@ -263,4 +267,34 @@ async fn a_pass_through_answer_drops_the_api_budget_and_keeps_the_rest_of_credit
         .unwrap()
         .remove("api_budget");
     assert_eq!(out, wanted);
+}
+
+#[tokio::test]
+async fn get_guidance_and_create_research_room_pass_through_answers() {
+    let server = MockServer::start(
+        vec![
+            MockResponse::json(200, GUIDANCE_BODY),
+            MockResponse::json(200, ROOM_BODY),
+        ],
+        true,
+    )
+    .await;
+    let client = client_for(&server);
+
+    let guidance = agent_tools::call_tool(
+        &client,
+        "get_guidance",
+        json!({"reference": "R 4.5 EStR", "section": "R 4.5"}),
+    )
+    .await;
+    assert_eq!(guidance["requested_reference"], "R 4.5 EStR");
+
+    let room = agent_tools::call_tool(
+        &client,
+        "create_research_room",
+        json!({"question": "Wann darf der Vermieter wegen Eigenbedarfs kündigen?"}),
+    )
+    .await;
+    assert_eq!(room["status"], "preview");
+    assert_eq!(room["counts"]["decisions"], 2);
 }

@@ -5,14 +5,14 @@
 
 use klaracase::{
     CitationCheckRun, CitationGraph, CorpusCoverage, CrossTypeSearchResults, Datapackage, Decision,
-    DecisionSearchResults, DocumentReceipt, Extras, Facets, InsufficientCreditsReason, Norm, Open,
-    RunStatus, Verdict, WireValue,
+    DecisionSearchResults, DocumentReceipt, Extras, Facets, Guidance, InsufficientCreditsReason,
+    Norm, Open, ResearchRoom, RunStatus, Verdict, WireValue,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
-const EXAMPLES: [&str; 12] = [
+const EXAMPLES: [&str; 14] = [
     "citation-check-documents.show",
     "citation-check-documents.store",
     "citation-checks.show",
@@ -23,12 +23,14 @@ const EXAMPLES: [&str; 12] = [
     "decisions.citations",
     "decisions.search",
     "decisions.show",
+    "guidance.show",
     "norms.show",
+    "research-rooms.store",
     "search",
 ];
 
 /// `## METHOD path` headings of `CONTRACT.md` and the example each response block follows.
-const CONTRACT_SECTIONS: [(&str, &str); 12] = [
+const CONTRACT_SECTIONS: [(&str, &str); 14] = [
     ("POST /citation-checks", "citation-checks.store"),
     ("GET /citation-checks/{run}", "citation-checks.show"),
     (
@@ -44,7 +46,9 @@ const CONTRACT_SECTIONS: [(&str, &str); 12] = [
     ("GET /corpus/facets/{field}", "corpus.facets"),
     ("POST /datapackages", "datapackages.store"),
     ("GET /decisions/{id}", "decisions.show"),
+    ("GET /guidance/{reference}", "guidance.show"),
     ("GET /norms/{reference}", "norms.show"),
+    ("POST /research-rooms", "research-rooms.store"),
     ("GET /decisions/search", "decisions.search"),
     ("GET /search", "search"),
 ];
@@ -130,7 +134,9 @@ macro_rules! for_each_example {
             "decisions.citations" => $callback!(CitationGraph),
             "decisions.search" => $callback!(DecisionSearchResults),
             "decisions.show" => $callback!(Decision),
+            "guidance.show" => $callback!(Guidance),
             "norms.show" => $callback!(Norm),
+            "research-rooms.store" => $callback!(ResearchRoom),
             "search" => $callback!(CrossTypeSearchResults),
             other => panic!("no type for example {other}"),
         }
@@ -183,7 +189,7 @@ fn every_key_of_every_example_is_declared() {
 #[test]
 fn every_key_of_the_contract_response_blocks_is_declared() {
     let blocks = contract_blocks();
-    assert_eq!(blocks.len(), 12);
+    assert_eq!(blocks.len(), 14);
     for (name, raw) in blocks {
         let raw = without_law_row_nulls(raw);
         assert!(
@@ -215,6 +221,14 @@ fn the_guard_fails_on_a_nested_unknown_key() {
     let mut raw = example("corpus.coverage");
     raw["branches"][0]["instance_mix"]["federal"]["surprise"] = json!(true);
     assert!(undeclared("corpus.coverage", &raw));
+
+    let mut raw = example("guidance.show");
+    raw["section"]["surprise"] = json!("a key from a later release");
+    assert!(undeclared("guidance.show", &raw));
+
+    let mut raw = example("research-rooms.store");
+    raw["counts"]["surprise"] = json!(1);
+    assert!(undeclared("research-rooms.store", &raw));
 
     // And a top-level unknown key stays readable: nothing is lost.
     let mut raw = example("norms.show");

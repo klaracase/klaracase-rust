@@ -6,7 +6,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use klaracase::{
-    Branch, DocumentStatus, Error, Klaracase, Open, SearchDecisionsParams, UploadParams,
+    Branch, CreateResearchRoomParams, DocumentStatus, Error, FacetField, FacetsParams,
+    GetGuidanceParams, GetNormParams, Klaracase, Open, ResearchRoomConnection,
+    SearchDecisionsParams, SearchType, UploadParams,
 };
 use serde_json::{Value, json};
 
@@ -20,6 +22,10 @@ const CHECK_BODY: &str = include_str!("fixtures/examples/citation-checks.show.js
 const UPLOADED: &str = include_str!("fixtures/conformance/bodies/documents.uploaded.json");
 const EXTRACTING: &str = include_str!("fixtures/conformance/bodies/documents.extracting.json");
 const READY: &str = include_str!("fixtures/conformance/bodies/documents.ready.json");
+const GUIDANCE_BODY: &str = include_str!("fixtures/examples/guidance.show.json");
+const ROOM_BODY: &str = include_str!("fixtures/examples/research-rooms.store.json");
+const SEARCH_CROSS_BODY: &str = include_str!("fixtures/examples/search.json");
+const FACETS_BODY: &str = include_str!("fixtures/examples/corpus.facets.json");
 const FAILED: &str =
     include_str!("fixtures/conformance/bodies/documents.failed.encrypted_pdf.json");
 
@@ -454,4 +460,148 @@ async fn check_file_refuses_a_bad_date_or_file_before_any_request() {
         .unwrap_err();
     assert!(matches!(error, Error::ClientValidation { .. }), "{error}");
     assert!(server.requests().is_empty());
+}
+
+#[tokio::test]
+async fn guidance_get_and_get_with_encode_path_and_send_query() {
+    let server = MockServer::start(
+        vec![
+            MockResponse::json(200, GUIDANCE_BODY),
+            MockResponse::json(200, GUIDANCE_BODY),
+        ],
+        true,
+    )
+    .await;
+    let client = plain_client(&server);
+
+    client.guidance().get("R 4.5 EStR").await.expect("get");
+    client
+        .guidance()
+        .get_with(
+            "R 4.5 EStR",
+            GetGuidanceParams::default().section("R 4.5").max_chars(40_000),
+        )
+        .await
+        .expect("get_with");
+
+    let requests = server.requests();
+    assert_eq!(requests[0].path, "/api/v1/guidance/R%204.5%20EStR");
+    assert_eq!(requests[0].raw_query, None);
+    assert_eq!(requests[1].path, "/api/v1/guidance/R%204.5%20EStR");
+    assert_eq!(
+        requests[1].query_pairs(),
+        [
+            ("section".to_owned(), "R 4.5".to_owned()),
+            ("max_chars".to_owned(), "40000".to_owned()),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn research_rooms_create_posts_json_body() {
+    let server = MockServer::start(vec![MockResponse::json(200, ROOM_BODY)], true).await;
+    let client = plain_client(&server);
+
+    let params = CreateResearchRoomParams::new("Wann darf der Vermieter kündigen?")
+        .name("Eigenbedarf")
+        .source("VIII ZR 45/19")
+        .connection(ResearchRoomConnection::new(
+            "VIII ZR 45/19",
+            "§ 573 BGB",
+            "applies_norm",
+        ))
+        .confirmed(false);
+
+    let res = client.research_rooms().create(params).await.expect("create");
+    assert_eq!(res.status.as_deref(), Some("preview"));
+
+    let requests = server.requests();
+    assert_eq!(requests[0].path, "/api/v1/research-rooms");
+    assert_eq!(requests[0].method, "POST");
+    let body: Value = serde_json::from_slice(&requests[0].body).unwrap();
+    assert_eq!(body["question"], "Wann darf der Vermieter kündigen?");
+    assert_eq!(body["name"], "Eigenbedarf");
+    assert_eq!(body["sources"], json!(["VIII ZR 45/19"]));
+    assert_eq!(body["confirmed"], false);
+}
+
+#[tokio::test]
+async fn norm_as_of_query_param_is_sent() {
+    let server = MockServer::start(vec![MockResponse::json(200, NORM_BODY)], true).await;
+    let client = plain_client(&server);
+
+    client
+        .norms()
+        .get_with(
+            "§ 535 BGB",
+            GetNormParams::default().as_of("2024-01-01"),
+        )
+        .await
+        .expect("get_with");
+
+    let requests = server.requests();
+    assert_eq!(requests[0].path, "/api/v1/norms/%C2%A7%20535%20BGB");
+    assert_eq!(
+        requests[0].query_pairs(),
+        [("as_of".to_owned(), "2024-01-01".to_owned())]
+    );
+}
+
+#[tokio::test]
+async fn cross_type_search_types_query_list_is_sent() {
+    let server = MockServer::start(vec![MockResponse::json(200, SEARCH_CROSS_BODY)], true).await;
+    let client = plain_client(&server);
+
+    client
+        .search("Miete")
+        .types([SearchType::Laws, SearchType::Guidance])
+        .send()
+        .await
+        .expect("search");
+
+    let requests = server.requests();
+    assert_eq!(requests[0].path, "/api/v1/search");
+    assert_eq!(
+        requests[0].query_pairs(),
+        [
+            ("query".to_owned(), "Miete".to_owned()),
+            ("types[]".to_owned(), "laws".to_owned()),
+            ("types[]".to_owned(), "guidance".to_owned()),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn corpus_facets_supports_guidance_fields() {
+    let server = MockServer::start(
+        vec![
+            MockResponse::json(200, FACETS_BODY),
+            MockResponse::json(200, FACETS_BODY),
+            MockResponse::json(200, FACETS_BODY),
+        ],
+        true,
+    )
+    .await;
+    let client = plain_client(&server);
+
+    client
+        .corpus()
+        .facets(FacetField::Issuer, FacetsParams::default())
+        .await
+        .expect("issuer");
+    client
+        .corpus()
+        .facets(FacetField::GuidanceKind, FacetsParams::default())
+        .await
+        .expect("guidance_kind");
+    client
+        .corpus()
+        .facets(FacetField::SubjectArea, FacetsParams::default())
+        .await
+        .expect("subject_area");
+
+    let requests = server.requests();
+    assert_eq!(requests[0].path, "/api/v1/corpus/facets/issuer");
+    assert_eq!(requests[1].path, "/api/v1/corpus/facets/guidance_kind");
+    assert_eq!(requests[2].path, "/api/v1/corpus/facets/subject_area");
 }

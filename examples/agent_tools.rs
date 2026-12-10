@@ -35,8 +35,9 @@
 //! the same tools without any code of your own.
 
 use klaracase::{
-    CitationCheckRun, CreateCitationCheckParams, CrossTypeSearchParams, Decision, Error,
-    GetDecisionParams, GetNormParams, Klaracase, SearchDecisionsParams,
+    CitationCheckRun, CreateCitationCheckParams, CreateResearchRoomParams, CrossTypeSearchParams,
+    Decision, Error, GetDecisionParams, GetGuidanceParams, GetNormParams, Klaracase,
+    SearchDecisionsParams,
 };
 use schemars::JsonSchema;
 use schemars::generate::SchemaSettings;
@@ -117,6 +118,19 @@ pub fn tool_definitions() -> Vec<Value> {
             "Search statutes and decisions together.",
             input_schema::<CrossTypeSearchParams>(),
         ),
+        tool(
+            "get_guidance",
+            "Read one German administrative guidance text (BMF letters, Richtlinien, Erlasse).",
+            with_required_property::<GetGuidanceParams>(
+                "reference",
+                "Citation such as \"R 4.5 EStR\" or BMF letter citation",
+            ),
+        ),
+        tool(
+            "create_research_room",
+            "Create a research room mapping decisions, norms, and guidance. Start with confirmed=false for a preview.",
+            input_schema::<CreateResearchRoomParams>(),
+        ),
     ]
 }
 
@@ -185,6 +199,17 @@ async fn run(client: &Klaracase, name: &str, arguments: Value) -> Result<Value, 
             let params: CreateCitationCheckParams = parse(arguments)?;
             let run = client.citation_checks().create(params).await?;
             Ok(slim_check(&run))
+        }
+        "get_guidance" => {
+            let (reference, rest) = take_string(arguments, "reference")?;
+            let params: GetGuidanceParams = parse(rest)?;
+            let guidance = client.guidance().get_with(&reference, params).await?;
+            Ok(without_budget(guidance.raw().clone()))
+        }
+        "create_research_room" => {
+            let params: CreateResearchRoomParams = parse(arguments)?;
+            let room = client.research_rooms().create(params).await?;
+            Ok(without_budget(room.raw().clone()))
         }
         other => Err(arguments_error(format!("unknown tool `{other}`"))),
     }

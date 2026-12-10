@@ -204,6 +204,10 @@ response_struct! {
         opt rn_range: String,
         /// A Fundstelle, when known.
         opt fundstelle: String,
+        /// URL in the Klaracase corpus.
+        opt corpus_url: String,
+        /// Original source URL.
+        opt source_url: String,
         /// Whether the later history of the decision was checked. It is never promised.
         opt fortgeltung_checked: bool,
         /// The German note about Fortgeltung.
@@ -379,6 +383,12 @@ response_struct! {
         opt court: String,
         /// The decision date, `YYYY-MM-DD`.
         opt date: String,
+        /// A Fundstelle, when known.
+        opt fundstelle: String,
+        /// URL in the Klaracase corpus.
+        opt corpus_url: String,
+        /// Original source URL.
+        opt source_url: String,
         /// The jurisdiction code.
         opt jurisdiction: Open<Jurisdiction>,
         /// Document type, ECLI and file numbers.

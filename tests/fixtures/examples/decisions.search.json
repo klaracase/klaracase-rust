@@ -16,9 +16,11 @@
       ],
       "chunk_title": "Gründe",
       "rn_range": "21-23",
-      "fundstelle": null,
+      "fundstelle": "BGH, Urt. v. 15.11.2001 – 1 StR 185/01",
       "fortgeltung_checked": false,
       "fortgeltung_note": "Rechtskraft/Fortgeltung (whether a decision is still good law) is NOT checked. A decision returned here may have been quashed or superseded on appeal, and the ABSENCE of any such note is not evidence that it still stands.",
+      "corpus_url": "https://klaracase.de/decisions/0193b0c4-5f1e-7a2b-9c3d-4e5f6a7b8c9d",
+      "source_url": "https://www.rechtsprechung-im-internet.de/jportal/?quelle=jlink&docid=KORE300542001&psml=bsjrsprod.psml&max=true",
       "confidence": "high"
     }
   ],
@@ -41,7 +43,7 @@
     "reason": "no_lay_term",
     "note": "Nothing was added to your query: it was retrieved exactly as you typed it. …"
   },
-  "api_version": "1.0.0",
+  "api_version": "0.122.0",
   "changelog_url": "https://klaracase.de/docs/mcp/changelog",
   "credits": {
     "metered": true,
