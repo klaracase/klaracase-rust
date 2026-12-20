@@ -1,6 +1,6 @@
 # klaracase
 
-The official Rust client for the [Klaracase](https://klaracase.de) REST API. Klaracase holds German court decisions and German statutes, linked by a resolved citation graph.
+The official Rust client for the [klaracase](https://klaracase.de) REST API. klaracase indexes and structures public German court decisions and federal statutes into a resolved Legal Discovery Graph.
 
 Klaracase covers German law only. It is a research tool. It gives no legal advice and does not replace a lawyer's review. A `not_found` verdict means the citation was not found in the corpus; it is not a claim that the citation is fabricated.
 
