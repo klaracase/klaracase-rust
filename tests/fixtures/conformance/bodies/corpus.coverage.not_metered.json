@@ -76,12 +76,10 @@
         "label": "BGH Strafsachen",
         "from": "1950-10-02",
         "until": null,
-        "sources": [
-          "ris"
-        ],
+        "sources": [],
         "exhaustive": true,
         "ocr": true,
-        "note": "Strafsenate ab 1950.",
+        "note": "",
         "holdings_earliest": null
       }
     ]

@@ -5,7 +5,7 @@ mod common;
 use std::sync::Arc;
 use std::time::Duration;
 
-use klaracase::{Error, Klaracase};
+use klaracase::{EDITION_NOT_IN_FORCE_CODE, Error, Klaracase};
 use serde_json::{Value, json};
 
 use common::{FakeTime, MockResponse, MockServer};
@@ -56,6 +56,7 @@ async fn only_transient_errors_are_retryable() {
         (404, "not_found", false),
         (409, "document_unavailable", false),
         (422, "validation_failed", false),
+        (422, EDITION_NOT_IN_FORCE_CODE, false),
         (429, "rate_limited", true),
         (429, "volume_cap", false),
         (429, "statute_cap", false),
@@ -310,4 +311,70 @@ async fn statute_cap_is_never_retried_even_with_short_retry_after() {
     assert_eq!(error.status(), Some(429));
     assert_eq!(error.code(), Some("statute_cap"));
     assert_eq!(error.problem().unwrap().cap, Some(60));
+}
+
+#[tokio::test]
+async fn edition_not_in_force_is_422_validation_and_never_retried() {
+    let body = problem(
+        422,
+        EDITION_NOT_IN_FORCE_CODE,
+        json!({
+            "requested_reference": "§ 4 GlüStV 2021",
+            "as_of": "2019-01-01"
+        }),
+    );
+    let server = MockServer::start(vec![MockResponse::json(422, &body)], true).await;
+    let time = FakeTime::new();
+    let client = Klaracase::builder()
+        .token("klc_your_token_here")
+        .base_url(server.base_url())
+        .max_retries(3)
+        .sleeper(Arc::new(time.clone()))
+        .clock(Arc::new(time))
+        .build()
+        .unwrap();
+
+    let error = client
+        .norms()
+        .get_with(
+            "§ 4 GlüStV 2021",
+            klaracase::GetNormParams::default().as_of("2019-01-01"),
+        )
+        .await
+        .unwrap_err();
+
+    assert_eq!(server.requests().len(), 1, "{error}");
+    assert!(matches!(error, Error::Validation(_)), "{error:?}");
+    assert!(!error.is_retryable());
+    assert_eq!(error.status(), Some(422));
+    assert_eq!(error.code(), Some(EDITION_NOT_IN_FORCE_CODE));
+    assert_eq!(
+        error.problem().unwrap().extra["requested_reference"],
+        "§ 4 GlüStV 2021"
+    );
+}
+
+#[tokio::test]
+async fn treaty_not_found_exposes_detail_code() {
+    for detail_code in [
+        "edition_unknown",
+        "treaty_copy_unavailable",
+        "treaty_version_not_held",
+    ] {
+        let body = problem(
+            404,
+            "not_found",
+            json!({
+                "requested_reference": "§ 4 GlüStV 2099",
+                "detail_code": detail_code
+            }),
+        );
+        let error = failure(MockResponse::json(404, &body)).await;
+
+        assert!(matches!(error, Error::NotFound(_)), "{error:?}");
+        assert!(!error.is_retryable());
+        assert_eq!(error.status(), Some(404));
+        assert_eq!(error.code(), Some("not_found"));
+        assert_eq!(error.problem().unwrap().detail_code(), Some(detail_code));
+    }
 }

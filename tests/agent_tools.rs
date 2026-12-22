@@ -19,6 +19,8 @@ const CHECK_BODY: &str = include_str!("fixtures/examples/citation-checks.show.js
 const SEARCH_BODY: &str = include_str!("fixtures/examples/decisions.search.json");
 const GUIDANCE_BODY: &str = include_str!("fixtures/examples/guidance.show.json");
 const ROOM_BODY: &str = include_str!("fixtures/examples/research-rooms.store.json");
+const TATBESTAND_BODY: &str =
+    include_str!("fixtures/examples/reference-values.tatbestandskatalog.json");
 const BUDGET_BODY: &str =
     include_str!("fixtures/conformance/bodies/decisions.search.api_budget.json");
 const TOKEN_LIMIT: &str = include_str!("fixtures/conformance/problems/token_limit_reached.json");
@@ -50,6 +52,7 @@ fn definitions_are_flat_objects_with_names_and_descriptions() {
             "cross_type_search",
             "get_guidance",
             "create_research_room",
+            "lookup_tatbestand",
         ]
     );
     for tool in &tools {
@@ -297,4 +300,19 @@ async fn get_guidance_and_create_research_room_pass_through_answers() {
     .await;
     assert_eq!(room["status"], "preview");
     assert_eq!(room["counts"]["decisions"], 2);
+}
+
+#[tokio::test]
+async fn lookup_tatbestand_passes_through_answer() {
+    let server = MockServer::start(vec![MockResponse::json(200, TATBESTAND_BODY)], true).await;
+    let client = client_for(&server);
+
+    let found = agent_tools::call_tool(
+        &client,
+        "lookup_tatbestand",
+        json!({"query": "Rotlicht", "limit": 10}),
+    )
+    .await;
+    assert_eq!(found["entries"][0]["tbnr"], "137618");
+    assert_eq!(found["entries"][0]["regelsatz_eur"], 200);
 }

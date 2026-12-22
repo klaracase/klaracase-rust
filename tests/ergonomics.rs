@@ -6,9 +6,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use klaracase::{
-    Branch, CreateResearchRoomParams, DocumentStatus, Error, FacetField, FacetsParams,
-    GetGuidanceParams, GetNormParams, Klaracase, Open, ResearchRoomConnection,
-    SearchDecisionsParams, SearchType, UploadParams,
+    Branch, CoverageParams, CreateResearchRoomParams, DocumentStatus, Error, FacetField,
+    FacetsParams, GetGuidanceParams, GetNormParams, Klaracase, Lifecycle, Open,
+    ResearchRoomConnection, SearchDecisionsParams, SearchType, Statute,
+    TatbestandskatalogGetParams, TatbestandskatalogSearchParams, UploadParams,
 };
 use serde_json::{Value, json};
 
@@ -18,6 +19,12 @@ const SEARCH_BODY: &str = include_str!("fixtures/examples/decisions.search.json"
 const CITATIONS_BODY: &str = include_str!("fixtures/examples/decisions.citations.json");
 const DECISION_BODY: &str = include_str!("fixtures/examples/decisions.show.json");
 const NORM_BODY: &str = include_str!("fixtures/examples/norms.show.json");
+const NORM_TREATY_BODY: &str = include_str!("fixtures/examples/norms.show.treaty.json");
+const COVERAGE_BODY: &str = include_str!("fixtures/examples/corpus.coverage.json");
+const TATBESTAND_SEARCH_BODY: &str =
+    include_str!("fixtures/examples/reference-values.tatbestandskatalog.json");
+const TATBESTAND_SHOW_BODY: &str =
+    include_str!("fixtures/examples/reference-values.tatbestandskatalog.show.json");
 const CHECK_BODY: &str = include_str!("fixtures/examples/citation-checks.show.json");
 const UPLOADED: &str = include_str!("fixtures/conformance/bodies/documents.uploaded.json");
 const EXTRACTING: &str = include_str!("fixtures/conformance/bodies/documents.extracting.json");
@@ -479,7 +486,9 @@ async fn guidance_get_and_get_with_encode_path_and_send_query() {
         .guidance()
         .get_with(
             "R 4.5 EStR",
-            GetGuidanceParams::default().section("R 4.5").max_chars(40_000),
+            GetGuidanceParams::default()
+                .section("R 4.5")
+                .max_chars(40_000),
         )
         .await
         .expect("get_with");
@@ -512,7 +521,11 @@ async fn research_rooms_create_posts_json_body() {
         ))
         .confirmed(false);
 
-    let res = client.research_rooms().create(params).await.expect("create");
+    let res = client
+        .research_rooms()
+        .create(params)
+        .await
+        .expect("create");
     assert_eq!(res.status.as_deref(), Some("preview"));
 
     let requests = server.requests();
@@ -532,10 +545,7 @@ async fn norm_as_of_query_param_is_sent() {
 
     client
         .norms()
-        .get_with(
-            "§ 535 BGB",
-            GetNormParams::default().as_of("2024-01-01"),
-        )
+        .get_with("§ 535 BGB", GetNormParams::default().as_of("2024-01-01"))
         .await
         .expect("get_with");
 
@@ -604,4 +614,214 @@ async fn corpus_facets_supports_guidance_fields() {
     assert_eq!(requests[0].path, "/api/v1/corpus/facets/issuer");
     assert_eq!(requests[1].path, "/api/v1/corpus/facets/guidance_kind");
     assert_eq!(requests[2].path, "/api/v1/corpus/facets/subject_area");
+}
+
+#[tokio::test]
+async fn reference_values_tatbestandskatalog_search_and_get() {
+    let server = MockServer::start(
+        vec![
+            MockResponse::json(200, TATBESTAND_SEARCH_BODY),
+            MockResponse::json(200, TATBESTAND_SEARCH_BODY),
+            MockResponse::json(200, TATBESTAND_SHOW_BODY),
+        ],
+        false,
+    )
+    .await;
+    let client = plain_client(&server);
+
+    let search_res = client
+        .reference_values()
+        .search_tatbestandskatalog(
+            TatbestandskatalogSearchParams::default()
+                .query("Rotlicht")
+                .as_of("2026-12-16")
+                .limit(10),
+        )
+        .await
+        .expect("search");
+    assert_eq!(search_res.total_returned, Some(1));
+    assert_eq!(search_res.has_more, Some(false));
+    assert_eq!(search_res.entries.len(), 1);
+    assert_eq!(search_res.entries[0].tbnr, "137618");
+    assert_eq!(search_res.entries[0].regelsatz_eur, Some(200));
+    assert_eq!(search_res.entries[0].points.as_deref(), Some("2"));
+    assert_eq!(
+        search_res
+            .source
+            .as_ref()
+            .and_then(|s| s.edition.as_deref()),
+        Some("15.1 Auflage")
+    );
+    assert_eq!(search_res.credits.as_ref().and_then(|c| c.cost), Some(0));
+
+    client
+        .reference_values()
+        .search_tatbestandskatalog(TatbestandskatalogSearchParams::default().tbnr("137618"))
+        .await
+        .expect("search by tbnr");
+
+    let show_res = client
+        .reference_values()
+        .get_tatbestandskatalog(
+            "137618/test",
+            TatbestandskatalogGetParams::default().as_of("2026-12-16"),
+        )
+        .await
+        .expect("get");
+    let entry = show_res.entry.as_ref().expect("entry");
+    assert_eq!(entry.tbnr, "137618");
+    assert_eq!(entry.driving_ban.as_deref(), Some("1 Monat"));
+    assert_eq!(entry.probation_category.as_deref(), Some("A"));
+    assert_eq!(show_res.as_of.as_deref(), Some("2026-12-16"));
+
+    let requests = server.requests();
+    assert_eq!(requests[0].method, "GET");
+    assert_eq!(
+        requests[0].path,
+        "/api/v1/reference-values/tatbestandskatalog"
+    );
+    assert_eq!(
+        requests[0].query_pairs(),
+        [
+            ("query".to_owned(), "Rotlicht".to_owned()),
+            ("as_of".to_owned(), "2026-12-16".to_owned()),
+            ("limit".to_owned(), "10".to_owned()),
+        ]
+    );
+    assert_eq!(
+        requests[1].query_pairs(),
+        [("tbnr".to_owned(), "137618".to_owned())]
+    );
+    assert_eq!(
+        requests[2].path,
+        "/api/v1/reference-values/tatbestandskatalog/137618%2Ftest"
+    );
+    assert_eq!(
+        requests[2].query_pairs(),
+        [("as_of".to_owned(), "2026-12-16".to_owned())]
+    );
+}
+
+#[tokio::test]
+async fn norm_get_decodes_interstate_treaty_disclosure_block() {
+    let server = MockServer::start(vec![MockResponse::json(200, NORM_TREATY_BODY)], true).await;
+    let client = plain_client(&server);
+
+    let norm = client
+        .norms()
+        .get("§ 4 GlüStV 2021")
+        .await
+        .expect("treaty norm");
+
+    assert_eq!(norm.reference, "§ 4 GlüStV 2021");
+    let law = norm.law.as_ref().expect("law");
+    assert_eq!(law.source_abbreviation.as_deref(), Some("GlüStV"));
+    assert_eq!(law.law_level.as_deref(), Some("LAND"));
+    assert_eq!(law.jurisdiction.as_ref().map(Open::as_str), Some("DE-SH"));
+    assert_eq!(norm.statutes.as_ref().and_then(|s| s.cap), Some(300));
+
+    let treaty = norm.treaty.as_ref().expect("treaty block");
+    assert_eq!(treaty.key.as_deref(), Some("glustv/2021/§4"));
+    assert_eq!(
+        treaty.work.as_ref().and_then(|w| w.abbreviation.as_deref()),
+        Some("GlüStV")
+    );
+    let edition = treaty.edition.as_ref().expect("edition");
+    assert_eq!(edition.label.as_deref(), Some("GlüStV 2021"));
+    assert_eq!(edition.lifecycle, Some(Open::Known(Lifecycle::Current)));
+    assert_eq!(edition.lands.len(), 16);
+    assert_eq!(edition.related_instruments.len(), 2);
+    assert_eq!(treaty.other_editions.len(), 1);
+    assert_eq!(
+        treaty.other_editions[0].lifecycle,
+        Some(Open::Known(Lifecycle::Superseded))
+    );
+    assert_eq!(
+        treaty
+            .served_copy
+            .as_ref()
+            .and_then(|c| c.state_code.as_deref()),
+        Some("SH")
+    );
+    assert_eq!(treaty.wording_uncertain, Some(false));
+    assert_eq!(
+        server.requests()[0].path,
+        "/api/v1/norms/%C2%A7%204%20Gl%C3%BCStV%202021"
+    );
+}
+
+#[tokio::test]
+async fn widened_cited_statutes_serialize_on_decision_and_cross_type_search() {
+    let server = MockServer::start(
+        vec![
+            MockResponse::json(200, SEARCH_BODY),
+            MockResponse::json(200, SEARCH_CROSS_BODY),
+        ],
+        false,
+    )
+    .await;
+    let client = plain_client(&server);
+
+    let new_statutes = [
+        Statute::FeV,
+        Statute::StVZO,
+        Statute::FZV,
+        Statute::PflVG,
+        Statute::BKatV,
+        Statute::KfzPflVV,
+    ];
+
+    client
+        .decisions()
+        .search("Fahrerlaubnis")
+        .cited_statutes(new_statutes)
+        .send()
+        .await
+        .expect("decisions search");
+
+    client
+        .search("Pflichtversicherung")
+        .cited_statutes(new_statutes)
+        .send()
+        .await
+        .expect("cross-type search");
+
+    let expected_pairs: Vec<(String, String)> =
+        ["FeV", "StVZO", "FZV", "PflVG", "BKatV", "KfzPflVV"]
+            .into_iter()
+            .map(|s| ("cited_statutes[]".to_owned(), s.to_owned()))
+            .collect();
+
+    for req in server.requests() {
+        let statute_pairs: Vec<(String, String)> = req
+            .query_pairs()
+            .into_iter()
+            .filter(|(k, _)| k == "cited_statutes[]")
+            .collect();
+        assert_eq!(statute_pairs, expected_pairs);
+    }
+}
+
+#[tokio::test]
+async fn corpus_coverage_keeps_deprecated_empty_sources_and_note() {
+    let server = MockServer::start(vec![MockResponse::json(200, COVERAGE_BODY)], true).await;
+    let client = plain_client(&server);
+
+    let coverage = client
+        .corpus()
+        .coverage(CoverageParams::default().branch(Branch::Patent))
+        .await
+        .expect("coverage");
+
+    let range = &coverage
+        .coverage_ranges
+        .as_ref()
+        .expect("coverage_ranges")
+        .ranges[0];
+    assert!(range.sources.is_empty());
+    assert_eq!(range.note.as_deref(), Some(""));
+    assert_eq!(
+        server.requests()[0].query_pairs(),
+        [("branch".to_owned(), "patent".to_owned())]
+    );
 }

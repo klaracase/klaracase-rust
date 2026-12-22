@@ -1,0 +1,265 @@
+{
+  "reference": "§ 4 GlüStV 2021",
+  "requested_reference": "§ 4 GlüStV 2021",
+  "corpus_url": "https://klaracase.de/laws/0193b0c4-5f1e-7a2b-9c3d-4e5f6a7b8c9d",
+  "law": {
+    "id": "0193b0c4-5f1e-7a2b-9c3d-4e5f6a7b8c9d",
+    "abbreviation": "GlüStV 2021",
+    "source_abbreviation": "GlüStV",
+    "official_name": "Staatsvertrag zur Neuregulierung des Glücksspielwesens in Deutschland (Glücksspielstaatsvertrag 2021 - GlüStV 2021)",
+    "law_level": "LAND",
+    "jurisdiction": "DE-SH",
+    "source_url": "https://www.gesetze-rechtsprechung.sh.juris.de/bssh/document/jlr-GlSpielWStVSHpP4",
+    "upstream_status": "unchecked",
+    "upstream_last_seen_at": null,
+    "upstream_missing_since": null
+  },
+  "norm": {
+    "number": "§ 4",
+    "title": "Allgemeine Bestimmungen",
+    "lifecycle": "current",
+    "text": "(1) Öffentliche Glücksspiele dürfen nur mit Erlaubnis der zuständigen Behörde des jeweiligen Landes veranstaltet oder vermittelt werden. Das Veranstalten und das Vermitteln ohne diese Erlaubnis (unerlaubtes Glücksspiel) sowie die Mitwirkung an Zahlungen im Zusammenhang mit unerlaubtem Glücksspiel sind verboten.",
+    "absatz_identifiers": [],
+    "chars": 312
+  },
+  "requested_qualifiers": [],
+  "version": {
+    "id": "0193b0c4-aaaa-7a2b-9c3d-4e5f6a7b8c9d",
+    "last_amendment_date": "2021-07-01",
+    "last_amendment_date_basis": "treaty_version",
+    "source_fetched_at": "2026-10-05",
+    "source_last_seen_at": null,
+    "as_of": null,
+    "text_held_from": null,
+    "text_held_until": null
+  },
+  "neighbours": {
+    "previous": "§ 3 GlüStV 2021",
+    "next": "§ 4a GlüStV 2021"
+  },
+  "links": {
+    "decisions_citing": {
+      "tool": "search_decisions",
+      "arguments": {
+        "cited_norm": "§ 4 GlüStV 2021"
+      }
+    },
+    "decisions_citing_url": "/api/v1/decisions/search?cited_norm=%C2%A7%204%20Gl%C3%BCStV%202021",
+    "self_url": "/api/v1/norms/%C2%A7%204%20Gl%C3%BCStV%202021"
+  },
+  "treaty": {
+    "key": "glustv/2021/§4",
+    "version_key": "glustv/2021/§4/2021-07-01",
+    "work": {
+      "key": "glustv",
+      "title": "Glücksspielstaatsvertrag",
+      "abbreviation": "GlüStV"
+    },
+    "edition": {
+      "key": "2021",
+      "label": "GlüStV 2021",
+      "official_title": "Staatsvertrag zur Neuregulierung des Glücksspielwesens in Deutschland (Glücksspielstaatsvertrag 2021 - GlüStV 2021)",
+      "instrument": {
+        "title": "Staatsvertrag zur Neuregulierung des Glücksspielwesens in Deutschland (Glücksspielstaatsvertrag 2021 - GlüStV 2021)",
+        "signed_on": null,
+        "signed_note": "Signed 23 to 29 October 2020 per Land; the one date of the treaty is open (allow-list file A3, E9).",
+        "gazette_reference": null,
+        "gazette_note": "Published in each Land gazette; see `lands`."
+      },
+      "in_force_from": "2021-07-01",
+      "in_force_until": null,
+      "lifecycle": "current",
+      "stand": {
+        "instrument": "Staatsvertrag zur Änderung des Glücksspielstaatsvertrags 2021 (Erster GlüÄndStV 2021)",
+        "in_force_from": "2023-01-01"
+      },
+      "related_instruments": [
+        {
+          "title": "Staatsvertrag zur Änderung des Glücksspielstaatsvertrags 2021 (Erster GlüÄndStV 2021)",
+          "signed": "7 to 24 March 2022",
+          "in_force_from": "2023-01-01",
+          "note": "Made the slice from 2023-01-01. The exact set of changed provisions is not read (E12)."
+        },
+        {
+          "title": "Zweiter Staatsvertrag zur Änderung des Glücksspielstaatsvertrags 2021 (2. GlüÄndStV 2021)",
+          "signed": "26 March 2026",
+          "in_force_from": null,
+          "note": "Changes §§ 4b, 8, 9, 9a, 27h, 27m, 28a. In force on the day after the last deposit; that day is not sourced (E11). No 2026 slice is held."
+        }
+      ],
+      "lands": [
+        {
+          "state_code": "BB",
+          "in_force_from": "2021-07-01",
+          "approval": "Gesetz vom 9. Februar 2021",
+          "gazette_reference": "GVBl. I/21 Nr. 6",
+          "notice": null,
+          "status": "official"
+        },
+        {
+          "state_code": "BE",
+          "in_force_from": "2021-07-01",
+          "approval": "Fünftes Landesgesetz über das öffentliche Glücksspiel vom 22. März 2021",
+          "gazette_reference": "GVBl. 2021 S. 325",
+          "notice": "Bekanntmachung vom 23. Juni 2021, GVBl. 2021 S. 689",
+          "status": "lead"
+        },
+        {
+          "state_code": "BW",
+          "in_force_from": "2021-07-01",
+          "approval": "Gesetz vom 4. Februar 2021",
+          "gazette_reference": "GBl. 2021 S. 120",
+          "notice": "Bekanntmachung vom 12. Juli 2021, GBl. S. 660",
+          "status": "official"
+        },
+        {
+          "state_code": "BY",
+          "in_force_from": "2021-07-01",
+          "approval": "Zustimmung des Landtags vom 24. Februar 2021; Bekanntmachung vom 9. März 2021",
+          "gazette_reference": "GVBl. 2021 S. 97",
+          "notice": "Bekanntmachung vom 3. Mai 2021, GVBl. 2021 S. 288",
+          "status": "official"
+        },
+        {
+          "state_code": "HB",
+          "in_force_from": "2021-07-01",
+          "approval": "Gesetz vom 30. März 2021",
+          "gazette_reference": "Brem.GBl. 2021 S. 308",
+          "notice": "Bekanntmachung vom 28. Juni 2021, Brem.GBl. S. 534",
+          "status": "lead"
+        },
+        {
+          "state_code": "HE",
+          "in_force_from": "2021-07-01",
+          "approval": "Gesetz vom 5. Februar 2021",
+          "gazette_reference": "GVBl. 2021 S. 86, 87",
+          "notice": null,
+          "status": "lead"
+        },
+        {
+          "state_code": "HH",
+          "in_force_from": "2021-07-01",
+          "approval": "Gesetz vom 17. Februar 2021",
+          "gazette_reference": "HmbGVBl. 2021 S. 75",
+          "notice": "Bekanntmachung vom 6. Mai 2021, HmbGVBl. S. 346",
+          "status": "official"
+        },
+        {
+          "state_code": "MV",
+          "in_force_from": "2021-07-01",
+          "approval": "Gesetz vom 27. März 2021",
+          "gazette_reference": "GVOBl. M-V 2021 S. 306",
+          "notice": "Bekanntmachung vom 5. Juli 2021, GVOBl. M-V S. 1159",
+          "status": "lead"
+        },
+        {
+          "state_code": "NI",
+          "in_force_from": "2021-07-01",
+          "approval": "Gesetz vom 17. März 2021",
+          "gazette_reference": "Nds. GVBl. 2021 S. 134",
+          "notice": null,
+          "status": "official"
+        },
+        {
+          "state_code": "NW",
+          "in_force_from": "2021-07-01",
+          "approval": "Zustimmung des Landtags vom 28. April 2021; Bekanntmachung vom 28. April 2021",
+          "gazette_reference": "GV. NRW. 2021 S. 459",
+          "notice": "Bekanntmachung vom 18. Mai 2021, GV. NRW. 2021 S. 649",
+          "status": "official"
+        },
+        {
+          "state_code": "RP",
+          "in_force_from": "2021-07-01",
+          "approval": "Landesgesetz vom 21. Dezember 2020",
+          "gazette_reference": "GVBl. 2020 S. 767",
+          "notice": "Bekanntmachung vom 11. Mai 2021, GVBl. 2021 S. 308",
+          "status": "lead"
+        },
+        {
+          "state_code": "SH",
+          "in_force_from": "2021-07-01",
+          "approval": "Gesetz vom 12. April 2021",
+          "gazette_reference": "GVOBl. Schl.-H. 2021 S. 439",
+          "notice": "Bekanntmachung vom 2. Juli 2021, GVOBl. S. 907",
+          "status": "lead"
+        },
+        {
+          "state_code": "SL",
+          "in_force_from": "2021-07-01",
+          "approval": "Gesetz vom 14. April 2021",
+          "gazette_reference": "Amtsbl. I 2021 S. 1118",
+          "notice": null,
+          "status": "lead"
+        },
+        {
+          "state_code": "SN",
+          "in_force_from": "2021-07-01",
+          "approval": "Gesetz vom 24. März 2021",
+          "gazette_reference": "SächsGVBl. 2021 S. 366, 367",
+          "notice": "Bekanntmachung vom 2. Juli 2021, SächsGVBl. S. 753",
+          "status": "official"
+        },
+        {
+          "state_code": "ST",
+          "in_force_from": "2021-07-01",
+          "approval": "Artikel 1 des Vierten Glücksspielrechtsänderungsgesetzes vom 23. April 2021",
+          "gazette_reference": "GVBl. LSA 2021 S. 160, 168",
+          "notice": null,
+          "status": "lead"
+        },
+        {
+          "state_code": "TH",
+          "in_force_from": "2021-07-01",
+          "approval": "Gesetz vom 23. März 2021",
+          "gazette_reference": "GVBl. 2021 S. 127",
+          "notice": "Bekanntmachung vom 17. Juni 2021, GVBl. 2021 S. 278",
+          "status": "official"
+        }
+      ]
+    },
+    "edition_selected_by": "citation",
+    "date_used": "2026-10-05",
+    "version": {
+      "from": "2021-07-01",
+      "until": null
+    },
+    "other_editions": [
+      {
+        "edition": "2012",
+        "label": "GlüStV 2012",
+        "in_force_from": "2012-07-01",
+        "in_force_until": "2021-06-30",
+        "lifecycle": "superseded",
+        "holds_provision": true
+      }
+    ],
+    "served_copy": {
+      "state_code": "SH",
+      "pinned_as": "reference_land",
+      "source_url": "https://www.gesetze-rechtsprechung.sh.juris.de/bssh/document/jlr-GlSpielWStVSHpP4",
+      "retrieved_at": "2026-10-05",
+      "valid_from": "2021-07-01",
+      "valid_to": null
+    },
+    "reading": "unofficial_consolidated_reading",
+    "reading_notice": "Unofficial consolidated reading from one Land copy; the gazette of each Land is authoritative.",
+    "implementing_laws_note": "Die Länder haben eigene Ausführungsgesetze zum Glücksspielstaatsvertrag erlassen. Sie sind Landesrecht und hier nicht enthalten.",
+    "wording_uncertain": false,
+    "wording_note": null,
+    "provision_note": null
+  },
+  "api_version": "0.125.0",
+  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
+  "credits": {
+    "metered": true,
+    "cost": 0,
+    "credits_remaining": 27
+  },
+  "statutes": {
+    "remaining": 299,
+    "cap": 300,
+    "resets_at": "2026-10-06T00:00:00+02:00",
+    "scope": "user"
+  }
+}

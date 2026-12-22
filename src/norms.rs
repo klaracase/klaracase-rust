@@ -8,7 +8,7 @@ use crate::common::Credits;
 use crate::encode::{Query, path_segment};
 use crate::error::Error;
 use crate::open::{Open, response_struct};
-use crate::params::option_setters;
+use crate::params::{check_date, option_setters};
 use crate::response::Response;
 use crate::types::{Jurisdiction, Lifecycle};
 
@@ -40,6 +40,15 @@ impl GetNormParams {
             /// Sets the historical consolidation date `YYYY-MM-DD`.
             text as_of,
         }
+    }
+
+    /// Checks the shape of the input without any request: `as_of` must be formatted `YYYY-MM-DD`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::ClientValidation`] with a message that names the argument.
+    pub fn validate(&self) -> Result<(), Error> {
+        check_date("as_of", self.as_of.as_deref())
     }
 
     fn to_query(&self) -> Query {
@@ -178,6 +187,193 @@ response_struct! {
 }
 
 response_struct! {
+    /// The interstate treaty work a treaty norm belongs to.
+    NormTreatyWork {
+        /// Machine identifier of the treaty work, for example `glustv`.
+        opt key: String,
+        /// Title of the treaty work.
+        opt title: String,
+        /// Common abbreviation of the treaty work, for example `GlüStV`.
+        opt abbreviation: String,
+    }
+}
+
+response_struct! {
+    /// Publishing treaty or amending instrument metadata for a treaty edition.
+    NormTreatyInstrument {
+        /// Title of the publishing treaty or amending treaty.
+        opt title: String,
+        /// Signing date (`YYYY-MM-DD`), or `None` when signing dates vary across Länder.
+        opt signed_on: String,
+        /// Additional signing context when no single signing date applies.
+        opt signed_note: String,
+        /// Single gazette reference if applicable, or `None` when published per Land.
+        opt gazette_reference: String,
+        /// Note on gazette publication.
+        opt gazette_note: String,
+    }
+}
+
+response_struct! {
+    /// Latest amending treaty reflected in a treaty edition.
+    NormTreatyStand {
+        /// Name of the amending treaty.
+        opt instrument: String,
+        /// Effective date of the amending treaty (`YYYY-MM-DD`).
+        opt in_force_from: String,
+    }
+}
+
+response_struct! {
+    /// An amending treaty associated with a treaty edition.
+    NormTreatyRelatedInstrument {
+        /// Title of the amending treaty.
+        opt title: String,
+        /// Signing date or signing range text.
+        opt signed: String,
+        /// Effective date of the amending treaty (`YYYY-MM-DD`), if in force.
+        opt in_force_from: String,
+        /// Context note for this amending treaty.
+        opt note: String,
+    }
+}
+
+response_struct! {
+    /// One participating Land entry for an interstate treaty edition.
+    NormTreatyLand {
+        /// Two-letter ISO Land code, for example `SH` or `BY`.
+        opt state_code: String,
+        /// In-force date for this Land (`YYYY-MM-DD`).
+        opt in_force_from: String,
+        /// Land approval law or parliamentary consent.
+        opt approval: String,
+        /// Land gazette citation.
+        opt gazette_reference: String,
+        /// Entry-into-force notice in the Land gazette.
+        opt notice: String,
+        /// Verification status for this Land entry (`official`, `lead`, or `not_found`).
+        opt status: String,
+    }
+}
+
+response_struct! {
+    /// Edition details of an interstate treaty (Staatsvertrag).
+    NormTreatyEdition {
+        /// Edition identifier, for example `2021`.
+        opt key: String,
+        /// Edition citation label, for example `GlüStV 2021`.
+        opt label: String,
+        /// Official title of this edition.
+        opt official_title: String,
+        /// Publishing instrument metadata.
+        opt instrument: NormTreatyInstrument,
+        /// Edition in-force start date (`YYYY-MM-DD`).
+        opt in_force_from: String,
+        /// Edition in-force end date (`YYYY-MM-DD`), or `None` while in force.
+        opt in_force_until: String,
+        /// Edition lifecycle as of the call date (`current`, `superseded`, or `repealed`).
+        opt lifecycle: Open<Lifecycle>,
+        /// Latest amending treaty reflected in this edition.
+        opt stand: NormTreatyStand,
+        /// Amending treaties associated with this edition.
+        list related_instruments: NormTreatyRelatedInstrument,
+        /// Participating Länder with their individual in-force dates, approval laws and gazette
+        /// citations.
+        list lands: NormTreatyLand,
+    }
+}
+
+response_struct! {
+    /// Validity window of the served interstate treaty text slice.
+    NormTreatyVersion {
+        /// Start date of the served treaty version slice (`YYYY-MM-DD`).
+        opt from: String,
+        /// End date of the served treaty version slice (`YYYY-MM-DD`), or `None` while open-ended.
+        opt until: String,
+    }
+}
+
+response_struct! {
+    /// Another edition of the same interstate treaty work.
+    NormTreatyOtherEdition {
+        /// Edition identifier, for example `2012`.
+        opt edition: String,
+        /// Edition citation label, for example `GlüStV 2012`.
+        opt label: String,
+        /// Edition in-force start date (`YYYY-MM-DD`).
+        opt in_force_from: String,
+        /// Edition in-force end date (`YYYY-MM-DD`), or `None` while in force.
+        opt in_force_until: String,
+        /// Edition lifecycle (`current`, `superseded`, or `repealed`).
+        opt lifecycle: Open<Lifecycle>,
+        /// Whether this other edition also holds the requested provision.
+        opt holds_provision: bool,
+    }
+}
+
+response_struct! {
+    /// The Land portal copy from which the served interstate treaty text was read.
+    NormTreatyServedCopy {
+        /// Two-letter code of the Land whose portal copy was served.
+        opt state_code: String,
+        /// Whether this Land is the edition default (`reference_land`) or a per-provision override
+        /// (`provision_exception`).
+        opt pinned_as: String,
+        /// Land portal page for the served copy, if recorded.
+        opt source_url: String,
+        /// Date the served Land copy was retrieved (`YYYY-MM-DD`).
+        opt retrieved_at: String,
+        /// Validity start stated on the Land portal copy (`YYYY-MM-DD`).
+        opt valid_from: String,
+        /// Validity end stated on the Land portal copy (`YYYY-MM-DD`), or `None`.
+        opt valid_to: String,
+    }
+}
+
+response_struct! {
+    /// Interstate treaty (Staatsvertrag) disclosure block on [`Norm`].
+    ///
+    /// Present only when the served norm belongs to an interstate treaty; absent on federal and EU
+    /// norms.
+    NormTreaty {
+        /// Stable provision key within the edition, for example `glustv/2021/§4`.
+        opt key: String,
+        /// Stable version key including the served slice start date.
+        opt version_key: String,
+        /// Treaty work metadata.
+        opt work: NormTreatyWork,
+        /// Served edition details, participating Länder and amending instruments.
+        opt edition: NormTreatyEdition,
+        /// How the edition was chosen (`citation`, `date`, or `only_edition_holding_provision`).
+        opt edition_selected_by: String,
+        /// Date (`YYYY-MM-DD`) used to choose the edition and text version.
+        opt date_used: String,
+        /// Served treaty version slice validity window.
+        opt version: NormTreatyVersion,
+        /// Other editions of the same treaty work.
+        list other_editions: NormTreatyOtherEdition,
+        /// Land portal copy from which the served text was read.
+        opt served_copy: NormTreatyServedCopy,
+        /// Machine token stating the reading status (for example
+        /// `unofficial_consolidated_reading`).
+        opt reading: String,
+        /// Human-readable caveat that this is an unofficial consolidated reading from one Land
+        /// copy and each Land gazette is authoritative.
+        opt reading_notice: String,
+        /// Note that Land implementing laws (Ausführungsgesetze) are separate state law and not
+        /// included here.
+        opt implementing_laws_note: String,
+        /// True when an unresolved substantive wording difference across Land copies is open on
+        /// this provision.
+        opt wording_uncertain: bool,
+        /// Details of any open wording difference when `wording_uncertain` is true.
+        opt wording_note: String,
+        /// Provision-specific caveat, if any.
+        opt provision_note: String,
+    }
+}
+
+response_struct! {
     /// The answer of [`Norms::get`].
     Norm {
         /// The reference as the corpus spells it.
@@ -198,6 +394,9 @@ response_struct! {
         opt neighbours: NormNeighbours,
         /// Related links.
         opt links: NormLinks,
+        /// Interstate treaty (Staatsvertrag) disclosure block. Present only for interstate
+        /// treaties; `None` for federal and EU norms.
+        opt treaty: NormTreaty,
         /// The API version of the answer.
         opt api_version: String,
         /// Link to the changelog.
@@ -224,8 +423,9 @@ impl Klaracase {
 }
 
 impl Norms<'_> {
-    /// Reads the current text of one norm. `GET /norms/{reference}`. The reference is a citation such
-    /// as `§ 535 BGB` or `Art. 6 DSGVO`, up to 120 characters. One credit per norm per credit period.
+    /// Reads the current text of one norm. `GET /norms/{reference}`. The reference is a citation
+    /// such as `§ 535 BGB`, `Art. 6 DSGVO` or `§ 4 GlüStV 2021`, up to 120 characters. Free within
+    /// the daily statute allowance.
     ///
     /// ```no_run
     /// use klaracase::Klaracase;
@@ -244,16 +444,18 @@ impl Norms<'_> {
     }
 
     /// Reads a norm with ready [`GetNormParams`], for example to pick the jurisdiction when the
-    /// abbreviation is ambiguous.
+    /// abbreviation is ambiguous or pass an `as_of` date.
     ///
     /// # Errors
     ///
-    /// Any [`Error`] the call returns.
+    /// [`Error::ClientValidation`] for input of the wrong shape, before any request, or any error
+    /// the call returns.
     pub async fn get_with(
         &self,
         reference: &str,
         params: GetNormParams,
     ) -> Result<Response<Norm>, Error> {
+        self.client.checked(params.validate())?;
         let path = format!("/norms/{}", path_segment("reference", reference)?);
         self.client
             .execute(Request::get(path, params.to_query()))

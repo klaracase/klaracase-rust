@@ -9,6 +9,20 @@ All notable changes to this crate are documented here. The format follows
 The first release is not tagged yet, so these entries describe 0.1.0 as a whole. The list ends with
 the changes made to the first draft.
 
+### Added for API 0.125.0
+
+- API 0.123.0: `client.reference_values().search_tatbestandskatalog(params)` (`GET /reference-values/tatbestandskatalog`) and `client.reference_values().get_tatbestandskatalog(tbnr, params)` (`GET /reference-values/tatbestandskatalog/{tbnr}`) for the KBA Bundeseinheitlicher Tatbestandskatalog (BT-KAT-OWI), with `TatbestandskatalogSearchParams`, `TatbestandskatalogGetParams`, `TatbestandskatalogEntry`, `TatbestandskatalogFilters`, `TatbestandskatalogSource`, `TatbestandskatalogSearchResponse`, and `TatbestandskatalogShowResponse`.
+- API 0.123.0: `Statute` widens `cited_statutes` with `FeV`, `StVZO`, `FZV`, `PflVG`, `BKatV`, and `KfzPflVV` (server accepts up to 8 statutes; `Open<Statute>` support kept).
+- API 0.124.0: `Norm::treaty` (`NormTreaty`) and nested treaty disclosure types (`NormTreatyWork`, `NormTreatyEdition`, `NormTreatyInstrument`, `NormTreatyStand`, `NormTreatyRelatedInstrument`, `NormTreatyLand`, `NormTreatyVersion`, `NormTreatyOtherEdition`, `NormTreatyServedCopy`) for interstate treaty (Staatsvertrag) responses on `GET /norms/{reference}`, plus `Lifecycle::Superseded`.
+- API 0.124.0: `EDITION_NOT_IN_FORCE_CODE` (`edition_not_in_force`, HTTP 422, never retried), `Problem::detail_code()` helper, and documented treaty `not_found` detail codes (`edition_unknown`, `treaty_copy_unavailable`, `treaty_version_not_held`).
+- API 0.125.0: `Branch::Patent` documentation updated to cover Bundespatentgericht and EPO Boards of Appeal.
+- `examples/agent_tools.rs`: adds `lookup_tatbestand` tool definition and dispatch.
+- Fixtures and tests: sync `CONTRACT.md`, example JSON bodies (including `norms.show.treaty.json` and `reference-values.tatbestandskatalog*.json`), and `conformance/bodies/corpus.coverage.not_metered.json` from API contract 0.125.0; update round-trip tests to 16 operations and 17 examples.
+
+### Deprecated for API 0.125.0
+
+- API 0.125.0: `CoverageRange::sources` and `CoverageRange::note` are documented as deprecated (always empty since API 0.125.0); both fields and their types remain unchanged.
+
 ### Added for API 0.122.0
 
 - API 0.122.0: `client.guidance().get(reference)` and `client.guidance().get_with(reference, params)` for `GET /guidance/{reference}` to read German administrative tax guidance (BMF letters, Richtlinien, Erlasse). `GetGuidanceParams` supports `section` and `max_chars`. Response struct `Guidance` models all documented fields and preserves unknown keys in `extra`.

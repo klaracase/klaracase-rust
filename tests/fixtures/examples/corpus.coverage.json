@@ -76,12 +76,10 @@
         "label": "BGH Strafsachen",
         "from": "1950-10-02",
         "until": null,
-        "sources": [
-          "ris"
-        ],
+        "sources": [],
         "exhaustive": true,
         "ocr": true,
-        "note": "Strafsenate ab 1950.",
+        "note": "",
         "holdings_earliest": null
       }
     ]
@@ -98,7 +96,7 @@
       "EMRK"
     ]
   },
-  "api_version": "0.122.0",
+  "api_version": "0.125.0",
   "changelog_url": "https://klaracase.de/docs/mcp/changelog",
   "credits": {
     "metered": true,

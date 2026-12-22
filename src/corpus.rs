@@ -126,13 +126,13 @@ response_struct! {
         opt from: String,
         /// The last date the range covers. `None` is an open end, not an unknown one.
         opt until: String,
-        /// The sources the range comes from.
+        /// Deprecated: always empty since API 0.125.0.
         list sources: String,
         /// Whether the range is exhaustive.
         opt exhaustive: bool,
         /// Whether scanned pages went through text recognition.
         opt ocr: bool,
-        /// A note.
+        /// Deprecated: always empty since API 0.125.0.
         opt note: String,
         /// The earliest decision the corpus holds in this range.
         opt holdings_earliest: String,

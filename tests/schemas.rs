@@ -5,7 +5,8 @@
 use klaracase::{
     CitationsParams, CoverageParams, CreateCitationCheckParams, CreateDatapackageParams,
     CreateResearchRoomParams, CrossTypeSearchParams, FacetsParams, GetDecisionParams,
-    GetGuidanceParams, GetNormParams, SearchDecisionsParams,
+    GetGuidanceParams, GetNormParams, SearchDecisionsParams, TatbestandskatalogGetParams,
+    TatbestandskatalogSearchParams,
 };
 use schemars::{JsonSchema, schema_for};
 use serde_json::{Value, json};
@@ -42,6 +43,14 @@ fn every_params_type_has_an_object_schema() {
         (
             "CreateResearchRoomParams",
             schema_of::<CreateResearchRoomParams>(),
+        ),
+        (
+            "TatbestandskatalogSearchParams",
+            schema_of::<TatbestandskatalogSearchParams>(),
+        ),
+        (
+            "TatbestandskatalogGetParams",
+            schema_of::<TatbestandskatalogGetParams>(),
         ),
     ] {
         assert_eq!(schema["type"], "object", "{name}");
@@ -143,4 +152,26 @@ fn the_research_room_schema_has_required_question() {
         assert!(properties.contains_key(field), "missing `{field}`");
     }
     assert_eq!(schema["required"], json!(["question"]));
+}
+
+#[test]
+fn tatbestandskatalog_schemas_name_their_query_fields() {
+    let search_schema = schema_of::<TatbestandskatalogSearchParams>();
+    let properties = search_schema["properties"].as_object().unwrap();
+    for field in ["tbnr", "query", "as_of", "limit"] {
+        assert!(properties.contains_key(field), "missing `{field}`");
+    }
+
+    let get_schema = schema_of::<TatbestandskatalogGetParams>();
+    let get_properties = get_schema["properties"].as_object().unwrap();
+    assert!(get_properties.contains_key("as_of"), "missing `as_of`");
+}
+
+#[test]
+fn statute_schema_lists_widened_traffic_statutes() {
+    let schema = schema_of::<SearchDecisionsParams>();
+    let statute = schema["$defs"]["Statute"].to_string();
+    for code in ["FeV", "StVZO", "FZV", "PflVG", "BKatV", "KfzPflVV"] {
+        assert!(statute.contains(code), "`{code}` missing in {statute}");
+    }
 }

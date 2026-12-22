@@ -37,7 +37,7 @@
 use klaracase::{
     CitationCheckRun, CreateCitationCheckParams, CreateResearchRoomParams, CrossTypeSearchParams,
     Decision, Error, GetDecisionParams, GetGuidanceParams, GetNormParams, Klaracase,
-    SearchDecisionsParams,
+    SearchDecisionsParams, TatbestandskatalogSearchParams,
 };
 use schemars::JsonSchema;
 use schemars::generate::SchemaSettings;
@@ -88,7 +88,7 @@ fn with_required_property<T: JsonSchema>(name: &str, description: &str) -> Map<S
     schema
 }
 
-/// The four tool definitions.
+/// The tool definitions.
 pub fn tool_definitions() -> Vec<Value> {
     vec![
         tool(
@@ -130,6 +130,11 @@ pub fn tool_definitions() -> Vec<Value> {
             "create_research_room",
             "Create a research room mapping decisions, norms, and guidance. Start with confirmed=false for a preview.",
             input_schema::<CreateResearchRoomParams>(),
+        ),
+        tool(
+            "lookup_tatbestand",
+            "Look up German traffic offence codes (TBNR), Regelsatz fines in EUR, FAER points and driving bans in the KBA Tatbestandskatalog. Free (0 credits).",
+            input_schema::<TatbestandskatalogSearchParams>(),
         ),
     ]
 }
@@ -210,6 +215,14 @@ async fn run(client: &Klaracase, name: &str, arguments: Value) -> Result<Value, 
             let params: CreateResearchRoomParams = parse(arguments)?;
             let room = client.research_rooms().create(params).await?;
             Ok(without_budget(room.raw().clone()))
+        }
+        "lookup_tatbestand" => {
+            let params: TatbestandskatalogSearchParams = parse(arguments)?;
+            let found = client
+                .reference_values()
+                .search_tatbestandskatalog(params)
+                .await?;
+            Ok(without_budget(found.raw().clone()))
         }
         other => Err(arguments_error(format!("unknown tool `{other}`"))),
     }

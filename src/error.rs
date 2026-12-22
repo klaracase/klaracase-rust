@@ -31,6 +31,10 @@ pub const VOLUME_CAP_CODE: &str = "volume_cap";
 /// The `code` of a 429 answer for the daily statute allowance cap (never retried).
 pub const STATUTE_CAP_CODE: &str = "statute_cap";
 
+/// The `code` of a 422 answer when a named interstate treaty edition is not in force on `as_of`
+/// (never retried).
+pub const EDITION_NOT_IN_FORCE_CODE: &str = "edition_not_in_force";
+
 /// The `code` of [`Error::ClientValidation`].
 pub const CLIENT_VALIDATION_CODE: &str = "client_validation";
 
@@ -217,6 +221,14 @@ impl Problem {
     pub fn errors(&self) -> Option<&Map<String, Value>> {
         self.extra.get("errors").and_then(Value::as_object)
     }
+
+    /// The finer reason code on a 404 `not_found` norm answer, when present:
+    /// `statute_unknown`, `section_unknown`, `state_law_out_of_scope`, `edition_unknown`,
+    /// `treaty_copy_unavailable` or `treaty_version_not_held`.
+    #[must_use]
+    pub fn detail_code(&self) -> Option<&str> {
+        self.extra.get("detail_code").and_then(Value::as_str)
+    }
 }
 
 impl fmt::Display for Problem {
@@ -324,6 +336,11 @@ pub enum Error {
     Permission(Box<Problem>),
 
     /// HTTP 404. The resource does not exist, or it belongs to another organization.
+    ///
+    /// On norm reads (`GET /norms/{reference}`), [`Problem::detail_code`] may further explain
+    /// `not_found` with `statute_unknown`, `section_unknown`, `state_law_out_of_scope`, or, for
+    /// interstate treaties, `edition_unknown`, `treaty_copy_unavailable` or
+    /// `treaty_version_not_held`.
     #[error("not found: {0}")]
     NotFound(Box<Problem>),
 
@@ -331,7 +348,10 @@ pub enum Error {
     #[error("conflict: {0}")]
     Conflict(Box<Problem>),
 
-    /// HTTP 422. The server refused the input. [`Problem::errors`] holds the field errors.
+    /// HTTP 422. The server refused the input (for example `validation_failed`,
+    /// `ambiguous_aktenzeichen`, or `edition_not_in_force` when a named interstate treaty edition
+    /// is not in force on the requested `as_of` date). [`Problem::errors`] holds the field errors
+    /// when present. Never retried.
     #[error("validation failed: {0}")]
     Validation(Box<Problem>),
 

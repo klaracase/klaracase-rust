@@ -6,13 +6,14 @@
 use klaracase::{
     CitationCheckRun, CitationGraph, CorpusCoverage, CrossTypeSearchResults, Datapackage, Decision,
     DecisionSearchResults, DocumentReceipt, Extras, Facets, Guidance, InsufficientCreditsReason,
-    Norm, Open, ResearchRoom, RunStatus, Verdict, WireValue,
+    Norm, Open, ResearchRoom, RunStatus, TatbestandskatalogSearchResponse,
+    TatbestandskatalogShowResponse, Verdict, WireValue,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
-const EXAMPLES: [&str; 14] = [
+const EXAMPLES: [&str; 17] = [
     "citation-check-documents.show",
     "citation-check-documents.store",
     "citation-checks.show",
@@ -25,12 +26,15 @@ const EXAMPLES: [&str; 14] = [
     "decisions.show",
     "guidance.show",
     "norms.show",
+    "norms.show.treaty",
+    "reference-values.tatbestandskatalog",
+    "reference-values.tatbestandskatalog.show",
     "research-rooms.store",
     "search",
 ];
 
 /// `## METHOD path` headings of `CONTRACT.md` and the example each response block follows.
-const CONTRACT_SECTIONS: [(&str, &str); 14] = [
+const CONTRACT_SECTIONS: [(&str, &str); 16] = [
     ("POST /citation-checks", "citation-checks.store"),
     ("GET /citation-checks/{run}", "citation-checks.show"),
     (
@@ -48,6 +52,14 @@ const CONTRACT_SECTIONS: [(&str, &str); 14] = [
     ("GET /decisions/{id}", "decisions.show"),
     ("GET /guidance/{reference}", "guidance.show"),
     ("GET /norms/{reference}", "norms.show"),
+    (
+        "GET /reference-values/tatbestandskatalog",
+        "reference-values.tatbestandskatalog",
+    ),
+    (
+        "GET /reference-values/tatbestandskatalog/{tbnr}",
+        "reference-values.tatbestandskatalog.show",
+    ),
     ("POST /research-rooms", "research-rooms.store"),
     ("GET /decisions/search", "decisions.search"),
     ("GET /search", "search"),
@@ -135,7 +147,13 @@ macro_rules! for_each_example {
             "decisions.search" => $callback!(DecisionSearchResults),
             "decisions.show" => $callback!(Decision),
             "guidance.show" => $callback!(Guidance),
-            "norms.show" => $callback!(Norm),
+            "norms.show" | "norms.show.treaty" => $callback!(Norm),
+            "reference-values.tatbestandskatalog" => {
+                $callback!(TatbestandskatalogSearchResponse)
+            }
+            "reference-values.tatbestandskatalog.show" => {
+                $callback!(TatbestandskatalogShowResponse)
+            }
             "research-rooms.store" => $callback!(ResearchRoom),
             "search" => $callback!(CrossTypeSearchResults),
             other => panic!("no type for example {other}"),
@@ -189,7 +207,7 @@ fn every_key_of_every_example_is_declared() {
 #[test]
 fn every_key_of_the_contract_response_blocks_is_declared() {
     let blocks = contract_blocks();
-    assert_eq!(blocks.len(), 14);
+    assert_eq!(blocks.len(), CONTRACT_SECTIONS.len());
     for (name, raw) in blocks {
         let raw = without_law_row_nulls(raw);
         assert!(
@@ -229,6 +247,18 @@ fn the_guard_fails_on_a_nested_unknown_key() {
     let mut raw = example("research-rooms.store");
     raw["counts"]["surprise"] = json!(1);
     assert!(undeclared("research-rooms.store", &raw));
+
+    let mut raw = example("norms.show.treaty");
+    raw["treaty"]["edition"]["lands"][0]["surprise"] = json!("new land field");
+    assert!(undeclared("norms.show.treaty", &raw));
+
+    let mut raw = example("reference-values.tatbestandskatalog");
+    raw["entries"][0]["surprise"] = json!("new entry field");
+    assert!(undeclared("reference-values.tatbestandskatalog", &raw));
+
+    let mut raw = example("reference-values.tatbestandskatalog.show");
+    raw["source"]["surprise"] = json!("new source field");
+    assert!(undeclared("reference-values.tatbestandskatalog.show", &raw));
 
     // And a top-level unknown key stays readable: nothing is lost.
     let mut raw = example("norms.show");
@@ -280,6 +310,7 @@ fn is_identity(pointer: &str) -> bool {
             | "source"
             | "artifact_id"
             | "reference_canonical"
+            | "tbnr"
     ) || (key == "court" && (pointer.contains("/courts/") || pointer.contains("/top_courts/")))
         || (key == "branch" && pointer.contains("/branches/"))
 }

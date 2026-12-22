@@ -53,7 +53,7 @@ wire_enum! {
         Finanz => "finanz",
         /// Constitutional courts.
         Verfassung => "verfassung",
-        /// The Bundespatentgericht alone.
+        /// The Bundespatentgericht and the EPO Boards of Appeal.
         Patent => "patent",
         /// Unknown.
         Unbekannt => "unbekannt",
@@ -103,6 +103,18 @@ wire_enum! {
         StVG => "StVG",
         /// Straßenverkehrs-Ordnung.
         StVO => "StVO",
+        /// Fahrerlaubnis-Verordnung.
+        FeV => "FeV",
+        /// Straßenverkehrs-Zulassungs-Ordnung.
+        StVZO => "StVZO",
+        /// Fahrzeug-Zulassungsverordnung.
+        FZV => "FZV",
+        /// Pflichtversicherungsgesetz.
+        PflVG => "PflVG",
+        /// Bußgeldkatalog-Verordnung.
+        BKatV => "BKatV",
+        /// Kraftfahrzeug-Pflichtversicherungsverordnung.
+        KfzPflVV => "KfzPflVV",
     }
 }
 
@@ -324,6 +336,8 @@ wire_enum! {
     Lifecycle {
         /// The text is in force and confirmed by its source.
         Current => "current",
+        /// The edition or provision was superseded by a newer version.
+        Superseded => "superseded",
         /// The law was repealed.
         Repealed => "repealed",
         /// The source no longer serves the law.

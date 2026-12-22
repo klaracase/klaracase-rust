@@ -4,7 +4,7 @@ The official Rust client for the [klaracase](https://klaracase.de) REST API. kla
 
 Klaracase covers German law only. It is a research tool. It gives no legal advice and does not replace a lawyer's review. A `not_found` verdict means the citation was not found in the corpus; it is not a claim that the citation is fabricated.
 
-This crate is a thin, hand-written client for API v1. It is async, built on `reqwest`, and covers all twelve operations. It does not implement MCP. If you build an agent, connect your MCP client to `https://klaracase.de/mcp` instead. The same token works for both.
+This crate is a thin, hand-written client for API v1. It is async, built on `reqwest`, and covers all sixteen operations. It does not implement MCP. If you build an agent, connect your MCP client to `https://klaracase.de/mcp` instead. The same token works for both.
 
 ## Install
 
@@ -91,7 +91,7 @@ A setter for a closed list takes the typed value (`Branch::Ordentlich`) or the s
 Before it sends a request, the client checks the shape of your input and refuses a bad one with `Error::ClientValidation`. It sends nothing and charges nothing. It checks:
 
 - a query that is blank,
-- a date that is not `YYYY-MM-DD` (`date_from`, `date_to`, `date`, `reference_date`),
+- a date that is not `YYYY-MM-DD` (`date_from`, `date_to`, `date`, `reference_date`, `as_of`),
 - `date_from` later than `date_to`, and `rn_from` greater than `rn_to`,
 - no ids, or more than ten ids, for a data package,
 - both or neither of `text` and `document_id`,
@@ -324,7 +324,7 @@ To test your own code without the network, hand the builder a `reqwest::Client` 
 
 ## Credits, API budget and limits
 
-Calls are billed in credits, to the organization the token is bound to. Search costs 1 credit, decision reads cost 2 credits, and norm reads are free within the daily statute allowance. The citation graph costs 3. A data package costs 1 credit per decision (up to 10 for 10 decisions). A citation check costs `max(5, ceil(chars / 10000))` (5 credits up to 50,000 characters). Coverage, facets, uploads and reading a finished run are free. Prices are on <https://klaracase.de/preise>.
+Calls are billed in credits, to the organization the token is bound to. Search costs 1 credit, decision reads cost 2 credits, and norm reads (including interstate treaties) are free within the daily statute allowance. The citation graph costs 3. A data package costs 1 credit per decision (up to 10 for 10 decisions). A citation check costs `max(5, ceil(chars / 10000))` (5 credits up to 50,000 characters). Coverage, facets, KBA Tatbestandskatalog lookups, uploads and reading a finished run are free. Prices are on <https://klaracase.de/preise>.
 
 One charge covers each operation, organization and subject per credit period. The same call again in the same credit period costs nothing more, on REST or on MCP. Every response carries `credits` with `metered`, `cost` and `credits_remaining`.
 
@@ -422,7 +422,7 @@ Without the feature the client emits nothing. Set a subscriber in your program a
 
 The `schemars` feature derives `JsonSchema` for every request parameter struct and every request enum. You can turn the schemas into tool definitions for a model, and run the model's calls with the same types. A schema lists the values this crate knows for a closed list, so a model sees the choices. The server may accept more.
 
-`examples/agent_tools.rs` is a complete, small example. It builds seven tool definitions from the schemas, runs a call by name, and keeps the answers short: `get_decision` returns at most 4000 characters of text unless the model asks for more, and `check_citations` returns the verdict counts, the unique citations and one short entry per finding. A failed call becomes `{"error": {"code", "status", "detail", "retry_after_seconds"}}`, which a model can read.
+`examples/agent_tools.rs` is a complete, small example. It builds eight tool definitions from the schemas, runs a call by name, and keeps the answers short: `get_decision` returns at most 4000 characters of text unless the model asks for more, and `check_citations` returns the verdict counts, the unique citations and one short entry per finding. A failed call becomes `{"error": {"code", "status", "detail", "retry_after_seconds"}}`, which a model can read.
 
 ```sh
 cargo run --example agent_tools --features schemars
@@ -457,7 +457,7 @@ Set `max_retries(0)` when a test expects the first error, so the test does not w
 
 ## Versioning
 
-This SDK is 0.x and tracks API release 0.122.0. Until 1.0, a minor version (0.1 to 0.2) may change the public surface, and a patch version (0.1.0 to 0.1.1) will not break your code. CI runs `cargo semver-checks` against the previous release tag to catch an accidental break. Every change is listed in [CHANGELOG.md](CHANGELOG.md). All Klaracase SDKs bump together when the API contract changes.
+This SDK is 0.x and tracks API release 0.125.0. Until 1.0, a minor version (0.1 to 0.2) may change the public surface, and a patch version (0.1.0 to 0.1.1) will not break your code. CI runs `cargo semver-checks` against the previous release tag to catch an accidental break. Every change is listed in [CHANGELOG.md](CHANGELOG.md). All Klaracase SDKs bump together when the API contract changes.
 
 ## Privacy
 

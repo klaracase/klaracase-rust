@@ -57,7 +57,7 @@ pub struct SearchDecisionsParams {
     /// Decisions whose Normenkette cites this norm, for example `§ 906 BGB`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cited_norm: Option<String>,
-    /// Any section of these statutes. An empty list is not sent.
+    /// Any section of these statutes (the server accepts up to 8). An empty list is not sent.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cited_statutes: Vec<Open<Statute>>,
     /// Earliest decision date, `YYYY-MM-DD`, inclusive.

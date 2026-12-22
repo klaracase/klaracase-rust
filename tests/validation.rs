@@ -5,7 +5,8 @@ mod common;
 
 use klaracase::{
     Branch, CitationsParams, CreateCitationCheckParams, CreateDatapackageParams,
-    CrossTypeSearchParams, Error, GetDecisionParams, Klaracase, SearchDecisionsParams, Statute,
+    CrossTypeSearchParams, Error, GetDecisionParams, GetNormParams, Klaracase,
+    SearchDecisionsParams, Statute, TatbestandskatalogGetParams, TatbestandskatalogSearchParams,
 };
 use serde_json::json;
 
@@ -112,6 +113,51 @@ async fn bad_input_sends_no_request() {
         .await
         .unwrap_err();
     assert_refused(&error, "date");
+
+    let error = client
+        .norms()
+        .get_with(
+            "§ 4 GlüStV 2021",
+            GetNormParams::default().as_of("not-a-date"),
+        )
+        .await
+        .unwrap_err();
+    assert_refused(&error, "as_of");
+
+    let error = client
+        .reference_values()
+        .search_tatbestandskatalog(TatbestandskatalogSearchParams::default())
+        .await
+        .unwrap_err();
+    assert_refused(&error, "tbnr");
+
+    let error = client
+        .reference_values()
+        .search_tatbestandskatalog(TatbestandskatalogSearchParams::default().query("  "))
+        .await
+        .unwrap_err();
+    assert_refused(&error, "query");
+
+    let error = client
+        .reference_values()
+        .search_tatbestandskatalog(
+            TatbestandskatalogSearchParams::default()
+                .tbnr("137618")
+                .as_of("16.12.2026"),
+        )
+        .await
+        .unwrap_err();
+    assert_refused(&error, "as_of");
+
+    let error = client
+        .reference_values()
+        .get_tatbestandskatalog(
+            "137618",
+            TatbestandskatalogGetParams::default().as_of("2026-02-30"),
+        )
+        .await
+        .unwrap_err();
+    assert_refused(&error, "as_of");
 
     assert!(
         server.requests().is_empty(),

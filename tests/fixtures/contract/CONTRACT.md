@@ -1,4 +1,4 @@
-# Klaracase REST API v1 contract (generated from openapi-v1.json, version 0.122.0)
+# Klaracase REST API v1 contract (generated from openapi-v1.json, version 0.125.0)
 
 Base URL: https://klaracase.de/api/v1
 
@@ -139,7 +139,7 @@ Content-Type: `application/json`
  "completed_at": "2026-10-01T10:00:00+00:00",
  "created_at": "2026-10-01T10:00:00+00:00",
  "payload_truncated": false,
- "api_version": "0.122.0",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -353,7 +353,7 @@ A run made through the API by your organization, read back by its id. Free.
  "completed_at": "2026-10-01T10:00:00+00:00",
  "created_at": "2026-10-01T10:00:00+00:00",
  "payload_truncated": false,
- "api_version": "0.122.0",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -470,7 +470,7 @@ Content-Type: `multipart/form-data`
  "error_code": null,
  "expires_at": "2026-10-02T10:00:00+00:00",
  "created_at": "2026-10-01T10:00:00+00:00",
- "api_version": "0.122.0",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -569,7 +569,7 @@ Free.
  "error_code": null,
  "expires_at": "2026-10-02T10:00:00+00:00",
  "created_at": "2026-10-01T10:00:00+00:00",
- "api_version": "0.122.0",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -747,7 +747,7 @@ whatever the direction, depth or page; paging is free.
  },
  "fortgeltung_checked": false,
  "fortgeltung_note": "Rechtskraft/Fortgeltung (whether a decision is still good law) is NOT checked. A decision returned here may have been quashed or superseded on appeal, and the ABSENCE of any such note is not evidence that it still stands.",
- "api_version": "0.122.0",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -865,7 +865,7 @@ The figures in the example are illustrative.
 
 ### Parameters
 
-- `branch` (query, string enum[ordentlich, verwaltung, sozial, arbeit, finanz, verfassung, patent, unbekannt]) nullable: Scope the report to one Gerichtsbarkeit slug, e.g. "finanz". A branch is a COURT JURISDICTION, not a legal subject area: "patent" is the Bundespatentgericht. Omit to report every branch.
+- `branch` (query, string enum[ordentlich, verwaltung, sozial, arbeit, finanz, verfassung, patent, unbekannt]) nullable: Scope the report to one Gerichtsbarkeit slug, e.g. "finanz". A branch is a COURT JURISDICTION, not a legal subject area: "patent" covers the Bundespatentgericht and the EPO Boards of Appeal. Omit to report every branch.
 - `top` (query, integer) nullable: Cap on the per-court rows, busiest first, e.g. 10 (default 20, max 100). The branch rollup is never capped.
 
 ### Responses
@@ -951,12 +951,10 @@ The figures in the example are illustrative.
     "label": "BGH Strafsachen",
     "from": "1950-10-02",
     "until": null,
-    "sources": [
-     "ris"
-    ],
+    "sources": [],
     "exhaustive": true,
     "ocr": true,
-    "note": "Strafsenate ab 1950.",
+    "note": "",
     "holdings_earliest": null
    }
   ]
@@ -973,7 +971,7 @@ The figures in the example are illustrative.
    "EMRK"
   ]
  },
- "api_version": "0.122.0",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -1098,7 +1096,7 @@ example are illustrative.
  "value_limit": 500,
  "count_basis": "indexed_passages",
  "as_of": "2026-10-01T09:40:00+00:00",
- "api_version": "0.122.0",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -1188,7 +1186,7 @@ example are illustrative.
 Up to ten decisions with their outgoing citation edges in one structured payload, as
 grounded context for a language model: the REST twin of the MCP tool `assemble_datapackage`.
 One credit per decision in the package, per set of decisions and options per
-credit period. A full-text package also includes the unlock of each decision it serves whole, so a
+credit period. A full-text package also includes single-decision reads for each decision returned in full, so a
 later read of one is free in the same period.
 
 
@@ -1266,7 +1264,7 @@ Content-Type: `application/json`
  "truncated": false,
  "payload_truncated": false,
  "assembled_at": "2026-10-01T10:00:00+00:00",
- "api_version": "0.122.0",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -1419,7 +1417,7 @@ reading it again, in any slice, costs nothing more.
  },
  "available_range_scope": "decision",
  "has_rn_anchors": true,
- "api_version": "0.122.0",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -1586,7 +1584,7 @@ section answers its contents free.
  "links": {
   "self_url": "/api/v1/guidance/01a1af08-3e92-7003-a911-da35965dec12?section=R%204.5"
  },
- "api_version": "0.122.0",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -1699,9 +1697,12 @@ section answers its contents free.
 
 **Read a norm**
 
-The full current text of one German federal or EU norm by its citation, with the version it
-was served from, its neighbours and the decisions that cite it: the REST twin of the MCP
-tool `get_norm`. Costs no credit; each plan has a daily allowance of statute reads, and reading the same norm again on the same day does not count against it.
+The full current text of one German federal, EU or interstate treaty (Staatsvertrag) norm by
+its citation, with the version it was served from, its neighbours and the decisions that cite
+it: the REST twin of the MCP tool `get_norm`. Interstate treaty answers also carry a `treaty`
+disclosure block naming the edition, participating Länder and served reference Land copy.
+Costs no credit; each plan has a daily allowance of statute reads, and reading the same norm
+again on the same day does not count against it.
 
 
 ### Parameters
@@ -1773,7 +1774,7 @@ tool `get_norm`. Costs no credit; each plan has a daily allowance of statute rea
   "decisions_citing_url": "/api/v1/decisions/search?cited_norm=%C2%A7%20535%20BGB",
   "self_url": "/api/v1/norms/%C2%A7%20535%20BGB"
  },
- "api_version": "0.122.0",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -1873,6 +1874,285 @@ tool `get_norm`. Costs no credit; each plan has a daily allowance of statute rea
 }
 ```
 
+## GET /reference-values/tatbestandskatalog
+
+**Search the KBA Tatbestandskatalog (BT-KAT-OWI)**
+
+Look up German traffic offence codes (Tatbestandsnummer, TBNR), Regelsatz fines in EUR,
+FAER points, driving bans, probation categories and cited norms from the KBA
+Bundeseinheitlicher Tatbestandskatalog: the REST twin of the MCP tool `lookup_tatbestand`.
+Free (0 credits). Every answer carries the mandatory KBA attribution and source URL.
+
+
+### Parameters
+
+- `tbnr` (query, string) nullable: Optional 6-digit Tatbestandsnummer (TBNR), e.g. "141712". Required when `query` is omitted.
+- `query` (query, string) nullable: Optional German keyword or norm search (2 to 200 chars), e.g. "Rotlicht" or "§ 23 StVO". Required when `tbnr` is omitted.
+- `as_of` (query, string) nullable: Optional YYYY-MM-DD date (not in the future): return entries valid on that date instead of today.
+- `limit` (query, integer) nullable: Optional maximum entries to return (1 to 25, default 10).
+
+### Responses
+
+- **200** Success
+  `application/json` example:
+```json
+{
+ "entries": [
+  {
+   "tbnr": "137618",
+   "text": "Sie missachteten das Rotlicht der Lichtzeichenanlage. Die Rotphase dauerte bereits länger als 1 Sekunde an.",
+   "regelsatz_eur": 200,
+   "unit": "EUR",
+   "points": "2",
+   "driving_ban": "1 Monat",
+   "probation_category": "A",
+   "norms": "§ 37 Abs. 2, § 49 StVO; § 24 Abs. 1, 3 Nr. 5, § 25 StVG; 132.3 BKat; § 4 Abs. 1 BKatV",
+   "bkat": "132.3",
+   "table": null,
+   "qualifier": null,
+   "valid_from": "2021-11-09",
+   "valid_to": null,
+   "attribution": "Quelle: Kraftfahrt-Bundesamt, Bundeseinheitlicher Tatbestandskatalog, 15.1 Auflage",
+   "source_url": "https://www.kba.de/DE/Themen/ZentraleRegister/FAER/BT_KAT_OWI/btkat_node.html"
+  }
+ ],
+ "total_returned": 1,
+ "has_more": false,
+ "as_of": "2026-12-16",
+ "filters_applied": {
+  "query": "Rotlicht",
+  "limit": 10
+ },
+ "source": {
+  "name": "Kraftfahrt-Bundesamt (KBA)",
+  "catalogue": "Bundeseinheitlicher Tatbestandskatalog (BT-KAT-OWI)",
+  "edition": "15.1 Auflage",
+  "as_of": "2026-10-08",
+  "attribution": "Quelle: Kraftfahrt-Bundesamt, Bundeseinheitlicher Tatbestandskatalog, 15.1 Auflage",
+  "url": "https://www.kba.de/DE/Themen/ZentraleRegister/FAER/BT_KAT_OWI/btkat_node.html"
+ },
+ "api_version": "0.125.0",
+ "changelog_url": "https://klaracase.de/docs/mcp/changelog",
+ "credits": {
+  "metered": true,
+  "cost": 0,
+  "credits_remaining": 30
+ }
+}
+```
+- **401** Unauthenticated
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#unauthenticated",
+ "title": "Unauthorized",
+ "status": 401,
+ "detail": "Authentication is required. Send a Klaracase API token as a Bearer token.",
+ "code": "unauthenticated"
+}
+```
+- **403** Forbidden
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#token_ability_missing",
+ "title": "Forbidden",
+ "status": 403,
+ "detail": "This API token does not carry the `read` ability this endpoint needs. Nothing was executed and nothing was charged. Create a token with that ability in Settings, API tokens.",
+ "code": "token_ability_missing",
+ "required_ability": "read"
+}
+```
+- **409** Conflict
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#token_org_missing",
+ "title": "Conflict",
+ "status": 409,
+ "detail": "This API token was created before tokens named an organization, so the API cannot tell which organization it acts for. Create a new token in Settings, API tokens; it acts for the organization you have open.",
+ "code": "token_org_missing"
+}
+```
+- **422** Validation error
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#validation_failed",
+ "title": "Unprocessable Content",
+ "status": 422,
+ "detail": "The selected tbnr is invalid.",
+ "code": "validation_failed",
+ "errors": {
+  "tbnr": [
+   "The selected tbnr is invalid."
+  ]
+ }
+}
+```
+- **429** Too many requests
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#rate_limited",
+ "title": "Too Many Requests",
+ "status": 429,
+ "detail": "Too many requests for this token. Wait `retry_after_seconds` and retry. Nothing was executed and nothing was charged.",
+ "code": "rate_limited",
+ "retry_after_seconds": 42
+}
+```
+- **503** Service unavailable
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#backend_unavailable",
+ "title": "Service Unavailable",
+ "status": 503,
+ "detail": "The backend could not complete this call, so nothing was charged. Retry in a few seconds.",
+ "code": "backend_unavailable"
+}
+```
+
+## GET /reference-values/tatbestandskatalog/{tbnr}
+
+**Read one KBA Tatbestandsnummer (TBNR)**
+
+Retrieve a single entry from the KBA Bundeseinheitlicher Tatbestandskatalog (BT-KAT-OWI) by
+its 6-digit Tatbestandsnummer, valid today or on `as_of`: the single-entry twin of
+`lookup_tatbestand`. Free (0 credits). Returns 404 when no entry is valid on the requested date.
+
+
+### Parameters
+
+- `as_of` (query, string) nullable: Optional YYYY-MM-DD date (not in the future): return entries valid on that date instead of today.
+
+### Responses
+
+- **200** Success
+  `application/json` example:
+```json
+{
+ "entry": {
+  "tbnr": "137618",
+  "text": "Sie missachteten das Rotlicht der Lichtzeichenanlage. Die Rotphase dauerte bereits länger als 1 Sekunde an.",
+  "regelsatz_eur": 200,
+  "unit": "EUR",
+  "points": "2",
+  "driving_ban": "1 Monat",
+  "probation_category": "A",
+  "norms": "§ 37 Abs. 2, § 49 StVO; § 24 Abs. 1, 3 Nr. 5, § 25 StVG; 132.3 BKat; § 4 Abs. 1 BKatV",
+  "bkat": "132.3",
+  "table": null,
+  "qualifier": null,
+  "valid_from": "2021-11-09",
+  "valid_to": null,
+  "attribution": "Quelle: Kraftfahrt-Bundesamt, Bundeseinheitlicher Tatbestandskatalog, 15.1 Auflage",
+  "source_url": "https://www.kba.de/DE/Themen/ZentraleRegister/FAER/BT_KAT_OWI/btkat_node.html"
+ },
+ "as_of": "2026-12-16",
+ "source": {
+  "name": "Kraftfahrt-Bundesamt (KBA)",
+  "catalogue": "Bundeseinheitlicher Tatbestandskatalog (BT-KAT-OWI)",
+  "edition": "15.1 Auflage",
+  "as_of": "2026-10-08",
+  "attribution": "Quelle: Kraftfahrt-Bundesamt, Bundeseinheitlicher Tatbestandskatalog, 15.1 Auflage",
+  "url": "https://www.kba.de/DE/Themen/ZentraleRegister/FAER/BT_KAT_OWI/btkat_node.html"
+ },
+ "api_version": "0.125.0",
+ "changelog_url": "https://klaracase.de/docs/mcp/changelog",
+ "credits": {
+  "metered": true,
+  "cost": 0,
+  "credits_remaining": 30
+ }
+}
+```
+- **401** Unauthenticated
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#unauthenticated",
+ "title": "Unauthorized",
+ "status": 401,
+ "detail": "Authentication is required. Send a Klaracase API token as a Bearer token.",
+ "code": "unauthenticated"
+}
+```
+- **403** Forbidden
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#token_ability_missing",
+ "title": "Forbidden",
+ "status": 403,
+ "detail": "This API token does not carry the `read` ability this endpoint needs. Nothing was executed and nothing was charged. Create a token with that ability in Settings, API tokens.",
+ "code": "token_ability_missing",
+ "required_ability": "read"
+}
+```
+- **404** Not found
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#not_found",
+ "title": "Not Found",
+ "status": 404,
+ "detail": "The requested resource does not exist, or it belongs to another organization.",
+ "code": "not_found"
+}
+```
+- **409** Conflict
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#token_org_missing",
+ "title": "Conflict",
+ "status": 409,
+ "detail": "This API token was created before tokens named an organization, so the API cannot tell which organization it acts for. Create a new token in Settings, API tokens; it acts for the organization you have open.",
+ "code": "token_org_missing"
+}
+```
+- **422** Validation error
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#validation_failed",
+ "title": "Unprocessable Content",
+ "status": 422,
+ "detail": "The selected as_of is invalid.",
+ "code": "validation_failed",
+ "errors": {
+  "as_of": [
+   "The selected as_of is invalid."
+  ]
+ }
+}
+```
+- **429** Too many requests
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#rate_limited",
+ "title": "Too Many Requests",
+ "status": 429,
+ "detail": "Too many requests for this token. Wait `retry_after_seconds` and retry. Nothing was executed and nothing was charged.",
+ "code": "rate_limited",
+ "retry_after_seconds": 42
+}
+```
+- **503** Service unavailable
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#backend_unavailable",
+ "title": "Service Unavailable",
+ "status": 503,
+ "detail": "The backend could not complete this call, so nothing was charged. Retry in a few seconds.",
+ "code": "backend_unavailable"
+}
+```
+
 ## POST /research-rooms
 
 **Create a research room**
@@ -1944,8 +2224,8 @@ Content-Type: `application/json`
   },
   "says": "Covered by your plan: room 2 of 3 included this credit period. Sources included: opening a decision, norm or guidance text of the room in klaracase costs no further credits."
  },
- "next_step": "Show the user these counts, the target organization (Beispiel Kanzlei), and the price. Call again with the same arguments and confirmed=true only after the user says yes. Nothing was stored or charged.",
- "api_version": "0.122.0",
+ "next_step": "Preview for Beispiel Kanzlei. Nothing was stored or charged; confirmation is pending before saving.",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -2056,10 +2336,10 @@ the combinations left in `refinements_left`. A search that finds nothing costs n
 
 - `query` (query, required, string): Search query in German legal-concept phrasing, e.g. "Widerrufsrecht Fernabsatzvertrag Wertersatz Verbraucher". 2-500 characters; longer input is REJECTED.
 - `court` (query, string) nullable: Court filter on the indexed court name: the court, not the chamber, e.g. "BGH" or "OLG Hamm" (values: list_facets(field="court_name")).
-- `branch` (query, string enum[ordentlich, verwaltung, sozial, arbeit, finanz, verfassung, patent, unbekannt]) nullable: Gerichtsbarkeit (court branch) filter, e.g. "arbeit". It names the COURT JURISDICTION that decided the case, not the legal subject area. "patent" is the Bundespatentgericht alone: BGH patent decisions sit under "ordentlich".
+- `branch` (query, string enum[ordentlich, verwaltung, sozial, arbeit, finanz, verfassung, patent, unbekannt]) nullable: Gerichtsbarkeit (court branch) filter, e.g. "arbeit". It names the COURT JURISDICTION that decided the case, not the legal subject area. "patent" covers the Bundespatentgericht and the EPO Boards of Appeal: BGH patent decisions sit under "ordentlich".
 - `document_type` (query, string enum[Urteil, Beschluss, Verfügung, Sonstige, Gerichtsbescheid, Schlussanträge]) nullable: One decision document type, e.g. "Urteil".
 - `cited_norm` (query, string) nullable: Decisions whose extracted Normenkette cites this statute, e.g. "§ 906 BGB". One §-token; subdivisions nest ("§ 823 BGB" matches "§ 823 Abs. 1 BGB").
-- `cited_statutes` (query, array of string enum[StGB, StPO, InsO, DSGVO, GDPR, BDSG, BauGB, BBauG, BauNVO, StVG, StVO]): Any section of these statutes, e.g. ["StGB", "StPO"]. One of: StGB, StPO, InsO, DSGVO, GDPR, BDSG, BauGB, BBauG, BauNVO, StVG, StVO.
+- `cited_statutes` (query, array of string enum[StGB, StPO, InsO, DSGVO, GDPR, BDSG, BauGB, BBauG, BauNVO, StVG, StVO, FeV, StVZO, FZV, PflVG, BKatV, KfzPflVV]): Any section of these statutes, e.g. ["StGB", "StPO"]. One of: StGB, StPO, InsO, DSGVO, GDPR, BDSG, BauGB, BBauG, BauNVO, StVG, StVO, FeV, StVZO, FZV, PflVG, BKatV, KfzPflVV.
 - `date_from` (query, string) nullable: Earliest decision date, inclusive, YYYY-MM-DD, e.g. "2015-01-01". ACCURACY CAVEAT: a scanned decision can carry a WRONG stored date; see `date_source`/`date_confidence`.
 - `date_to` (query, string) nullable: Latest decision date, inclusive, YYYY-MM-DD, e.g. "2020-12-31", not earlier than date_from. ACCURACY CAVEAT: a scanned decision can carry a WRONG stored date; see `date_source`/`date_confidence`.
 - `mode` (query, string enum[keyword, semantic, hybrid]) nullable: Search mode. "hybrid" (default) matches by meaning and by words. "keyword" requires ALL query terms at once and matches a citation query ("§ 550a BGB", "VIII ZR 311/02") EXACTLY, with no typo tolerance. "semantic" matches by meaning only. Unset does not guarantee hybrid: a precise identifier is auto-classified to keyword.
@@ -2117,7 +2397,7 @@ the combinations left in `refinements_left`. A search that finds nothing costs n
   "reason": "no_lay_term",
   "note": "Nothing was added to your query: it was retrieved exactly as you typed it. …"
  },
- "api_version": "0.122.0",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -2232,13 +2512,13 @@ the key is absent on every other answer.
 - `query` (query, required, string): Search query, German legal-concept phrasing, e.g. "Widerrufsrecht Fernabsatzvertrag Wertersatz Verbraucher". 2-500 characters; longer input is REJECTED, not truncated.
 - `jurisdiction` (query, string) nullable: Jurisdiction code. It narrows the LAWS section only, so it never empties another section. Values `DE`, `EU` (EU law and the Treaties), `XI` (international); counts via list_facets.
 - `court` (query, string) nullable: Court, canonical German short form, e.g. "BGH".
-- `branch` (query, string enum[ordentlich, verwaltung, sozial, arbeit, finanz, verfassung, patent, unbekannt]) nullable: Gerichtsbarkeit: the COURT JURISDICTION that decided the case, not the legal subject area. "patent" is the Bundespatentgericht; BGH patent decisions sit under "ordentlich".
+- `branch` (query, string enum[ordentlich, verwaltung, sozial, arbeit, finanz, verfassung, patent, unbekannt]) nullable: Gerichtsbarkeit: the COURT JURISDICTION that decided the case, not the legal subject area. "patent" covers the Bundespatentgericht and the EPO Boards of Appeal; BGH patent decisions sit under "ordentlich".
 - `date_from` (query, string) nullable: Earliest decision date, inclusive, YYYY-MM-DD, e.g. "2015-01-01". Decisions section only.
 - `date_to` (query, string) nullable: Latest decision date, inclusive, YYYY-MM-DD, e.g. "2020-12-31", NOT earlier than date_from.
 - `mode` (query, string enum[keyword, semantic, hybrid]) nullable: hybrid (default) matches by meaning and words, keyword requires every query term, semantic matches by meaning only.
 - `document_type` (query, string enum[Urteil, Beschluss, Verfügung, Sonstige, Gerichtsbescheid, Schlussanträge]) nullable: One decision document type, e.g. "Urteil".
 - `cited_norm` (query, string) nullable: Decisions whose EXTRACTED Normenkette cites this statute, e.g. "§ 906 BGB". Canonicalized; subdivisions nest.
-- `cited_statutes` (query, array of string enum[StGB, StPO, InsO, DSGVO, GDPR, BDSG, BauGB, BBauG, BauNVO, StVG, StVO]): Any section of these statutes, one of: StGB, StPO, InsO, DSGVO, GDPR, BDSG, BauGB, BBauG, BauNVO, StVG, StVO.
+- `cited_statutes` (query, array of string enum[StGB, StPO, InsO, DSGVO, GDPR, BDSG, BauGB, BBauG, BauNVO, StVG, StVO, FeV, StVZO, FZV, PflVG, BKatV, KfzPflVV]): Any section of these statutes, one of: StGB, StPO, InsO, DSGVO, GDPR, BDSG, BauGB, BBauG, BauNVO, StVG, StVO, FeV, StVZO, FZV, PflVG, BKatV, KfzPflVV.
 - `limit` (query, integer) nullable: Rows PER section (default 5, capped at 10).
 - `bridge` (query, boolean) nullable: Whether the server may ADD terms to your query, `query_expansion` included: true (default) or false, which searches your literal query and adds nothing.
 - `types` (query, array of string enum[laws, decisions, guidance]): Sections to search, e.g. ["guidance"]; default all three.
@@ -2342,7 +2622,7 @@ the key is absent on every other answer.
  },
  "frequently_cited_by_results": [],
  "norms_cited_by_decision_results": [],
- "api_version": "0.122.0",
+ "api_version": "0.125.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -2673,6 +2953,375 @@ the key is absent on every other answer.
      "type": "integer",
      "minimum": 0,
      "description": "How many further credits the spendable part of the budget pays for at that rate. 0 when the budget is empty or on hold."
+    }
+   }
+  },
+  "TreatyNorm": {
+   "type": "object",
+   "description": "Present only when the served norm belongs to an interstate treaty (Staatsvertrag). Discloses the edition, participating Länder, served Land copy, unofficial-reading caveat and any wording or pending-amendment notes. Absent on federal and EU norms.",
+   "required": [
+    "key",
+    "version_key",
+    "work",
+    "edition",
+    "edition_selected_by",
+    "date_used",
+    "version",
+    "other_editions",
+    "served_copy",
+    "reading",
+    "reading_notice",
+    "implementing_laws_note",
+    "wording_uncertain",
+    "wording_note",
+    "provision_note"
+   ],
+   "properties": {
+    "key": {
+     "type": "string",
+     "description": "Stable provision key within the edition (work/edition/provision, e.g. `glustv/2021/§4`)."
+    },
+    "version_key": {
+     "type": "string",
+     "description": "Stable version key including the served slice start date (e.g. `glustv/2021/§4/2021-07-01`)."
+    },
+    "work": {
+     "type": "object",
+     "required": [
+      "key",
+      "title",
+      "abbreviation"
+     ],
+     "properties": {
+      "key": {
+       "type": "string",
+       "description": "Machine identifier of the treaty work."
+      },
+      "title": {
+       "type": "string",
+       "description": "Title of the treaty work."
+      },
+      "abbreviation": {
+       "type": "string",
+       "description": "Common abbreviation of the treaty work."
+      }
+     }
+    },
+    "edition": {
+     "type": "object",
+     "required": [
+      "key",
+      "label",
+      "official_title",
+      "instrument",
+      "in_force_from",
+      "in_force_until",
+      "lifecycle",
+      "stand",
+      "related_instruments",
+      "lands"
+     ],
+     "properties": {
+      "key": {
+       "type": "string",
+       "description": "Edition identifier (e.g. `2021`)."
+      },
+      "label": {
+       "type": "string",
+       "description": "Edition citation label (e.g. `GlüStV 2021`)."
+      },
+      "official_title": {
+       "type": "string",
+       "description": "Official title of this edition."
+      },
+      "instrument": {
+       "type": "object",
+       "required": [
+        "title",
+        "signed_on",
+        "signed_note",
+        "gazette_reference",
+        "gazette_note"
+       ],
+       "properties": {
+        "title": {
+         "type": "string",
+         "description": "Title of the publishing treaty or amending treaty."
+        },
+        "signed_on": {
+         "type": "string",
+         "format": "date",
+         "nullable": true,
+         "description": "Signing date (YYYY-MM-DD), or null where signing dates vary across Länder."
+        },
+        "signed_note": {
+         "type": "string",
+         "nullable": true,
+         "description": "Additional signing context when no single signing date applies."
+        },
+        "gazette_reference": {
+         "type": "string",
+         "nullable": true,
+         "description": "Single gazette reference if applicable, or null when published per Land."
+        },
+        "gazette_note": {
+         "type": "string",
+         "nullable": true,
+         "description": "Note on gazette publication."
+        }
+       }
+      },
+      "in_force_from": {
+       "type": "string",
+       "format": "date",
+       "description": "Edition in-force start date (YYYY-MM-DD)."
+      },
+      "in_force_until": {
+       "type": "string",
+       "format": "date",
+       "nullable": true,
+       "description": "Edition in-force end date (YYYY-MM-DD), or null while in force."
+      },
+      "lifecycle": {
+       "type": "string",
+       "enum": [
+        "current",
+        "superseded",
+        "repealed"
+       ],
+       "description": "Edition lifecycle as of the call date."
+      },
+      "stand": {
+       "type": "object",
+       "nullable": true,
+       "description": "Latest amending treaty reflected in this edition.",
+       "properties": {
+        "instrument": {
+         "type": "string",
+         "description": "Name of the amending treaty."
+        },
+        "in_force_from": {
+         "type": "string",
+         "format": "date",
+         "nullable": true,
+         "description": "Effective date of the amending treaty."
+        }
+       }
+      },
+      "related_instruments": {
+       "type": "array",
+       "description": "Amending treaties associated with this edition.",
+       "items": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      },
+      "lands": {
+       "type": "array",
+       "description": "Participating Länder with their individual in-force dates, approval laws and gazette citations.",
+       "items": {
+        "type": "object",
+        "required": [
+         "state_code",
+         "in_force_from",
+         "approval",
+         "gazette_reference",
+         "notice",
+         "status"
+        ],
+        "properties": {
+         "state_code": {
+          "type": "string",
+          "description": "Two-letter ISO Land code (e.g. `SH`, `BY`)."
+         },
+         "in_force_from": {
+          "type": "string",
+          "format": "date",
+          "nullable": true,
+          "description": "In-force date for this Land."
+         },
+         "approval": {
+          "type": "string",
+          "nullable": true,
+          "description": "Land approval law or parliamentary consent."
+         },
+         "gazette_reference": {
+          "type": "string",
+          "nullable": true,
+          "description": "Official Land gazette citation."
+         },
+         "notice": {
+          "type": "string",
+          "nullable": true,
+          "description": "Entry-into-force notice in the Land gazette."
+         },
+         "status": {
+          "type": "string",
+          "nullable": true,
+          "description": "Source verification status for this Land entry (`official`, `lead`, `not_found`)."
+         }
+        }
+       }
+      }
+     }
+    },
+    "edition_selected_by": {
+     "type": "string",
+     "enum": [
+      "citation",
+      "date",
+      "only_edition_holding_provision"
+     ],
+     "description": "How the edition was chosen: named in the citation (`citation`), active on `date_used` (`date`), or the newest edition holding a provision absent from the current edition (`only_edition_holding_provision`)."
+    },
+    "date_used": {
+     "type": "string",
+     "format": "date",
+     "description": "The date (YYYY-MM-DD) used to choose the edition and text version."
+    },
+    "version": {
+     "type": "object",
+     "required": [
+      "from",
+      "until"
+     ],
+     "properties": {
+      "from": {
+       "type": "string",
+       "format": "date",
+       "description": "Start date of the served treaty version slice."
+      },
+      "until": {
+       "type": "string",
+       "format": "date",
+       "nullable": true,
+       "description": "End date of the served treaty version slice, or null while open-ended."
+      }
+     }
+    },
+    "other_editions": {
+     "type": "array",
+     "description": "Other editions of the same treaty work with their in-force period, lifecycle and whether they hold this provision.",
+     "items": {
+      "type": "object",
+      "required": [
+       "edition",
+       "label",
+       "in_force_from",
+       "in_force_until",
+       "lifecycle",
+       "holds_provision"
+      ],
+      "properties": {
+       "edition": {
+        "type": "string"
+       },
+       "label": {
+        "type": "string"
+       },
+       "in_force_from": {
+        "type": "string",
+        "format": "date"
+       },
+       "in_force_until": {
+        "type": "string",
+        "format": "date",
+        "nullable": true
+       },
+       "lifecycle": {
+        "type": "string",
+        "enum": [
+         "current",
+         "superseded",
+         "repealed"
+        ]
+       },
+       "holds_provision": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "served_copy": {
+     "type": "object",
+     "required": [
+      "state_code",
+      "pinned_as",
+      "source_url",
+      "retrieved_at",
+      "valid_from",
+      "valid_to"
+     ],
+     "description": "The Land portal copy from which the served text was read.",
+     "properties": {
+      "state_code": {
+       "type": "string",
+       "nullable": true,
+       "description": "Two-letter code of the Land whose portal copy was served."
+      },
+      "pinned_as": {
+       "type": "string",
+       "enum": [
+        "reference_land",
+        "provision_exception"
+       ],
+       "description": "Whether this Land is the edition default (`reference_land`) or a per-provision override (`provision_exception`)."
+      },
+      "source_url": {
+       "type": "string",
+       "format": "uri",
+       "nullable": true,
+       "description": "Official Land portal page for the served copy, or null if not recorded."
+      },
+      "retrieved_at": {
+       "type": "string",
+       "format": "date",
+       "nullable": true,
+       "description": "Date the served Land copy was retrieved (YYYY-MM-DD)."
+      },
+      "valid_from": {
+       "type": "string",
+       "format": "date",
+       "nullable": true,
+       "description": "Validity start stated on the Land portal copy."
+      },
+      "valid_to": {
+       "type": "string",
+       "format": "date",
+       "nullable": true,
+       "description": "Validity end stated on the Land portal copy, or null."
+      }
+     }
+    },
+    "reading": {
+     "type": "string",
+     "enum": [
+      "unofficial_consolidated_reading"
+     ],
+     "description": "Machine token stating the reading status of the text."
+    },
+    "reading_notice": {
+     "type": "string",
+     "description": "Human-readable caveat that this is an unofficial consolidated reading from one Land copy and each Land gazette is authoritative."
+    },
+    "implementing_laws_note": {
+     "type": "string",
+     "nullable": true,
+     "description": "Note that Land implementing laws (Ausführungsgesetze) are separate state law and not included here."
+    },
+    "wording_uncertain": {
+     "type": "boolean",
+     "description": "True when an unresolved substantive wording difference across Land copies is open on this provision."
+    },
+    "wording_note": {
+     "type": "string",
+     "nullable": true,
+     "description": "Details of any open wording difference when `wording_uncertain` is true."
+    },
+    "provision_note": {
+     "type": "string",
+     "nullable": true,
+     "description": "Provision-specific caveat (for example, a signed amending treaty whose in-force date is pending)."
     }
    }
   }

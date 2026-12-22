@@ -17,6 +17,7 @@ mod norms;
 mod open;
 mod pager;
 mod params;
+mod reference_values;
 mod research_rooms;
 mod response;
 mod retry;
@@ -45,16 +46,25 @@ pub use decisions::{
 };
 pub use deprecation::{DeprecationNotice, reset_deprecation_guard};
 pub use documents::{CitationCheckDocuments, DocumentReceipt, UploadParams, WaitParams};
-pub use error::{Candidate, Error, Problem};
+pub use error::{
+    Candidate, EDITION_NOT_IN_FORCE_CODE, Error, Problem, STATUTE_CAP_CODE, VOLUME_CAP_CODE,
+};
 pub use guidance::{
     GetGuidanceParams, Guidance, GuidanceEndpoint, GuidanceLinks, GuidanceSection, GuidanceVersion,
 };
 pub use norms::{
-    GetNormParams, Norm, NormBody, NormLaw, NormLinks, NormNeighbours, NormStatutes, NormVersion,
-    Norms, QualifierCheck, ToolHint,
+    GetNormParams, Norm, NormBody, NormLaw, NormLinks, NormNeighbours, NormStatutes, NormTreaty,
+    NormTreatyEdition, NormTreatyInstrument, NormTreatyLand, NormTreatyOtherEdition,
+    NormTreatyRelatedInstrument, NormTreatyServedCopy, NormTreatyStand, NormTreatyVersion,
+    NormTreatyWork, NormVersion, Norms, QualifierCheck, ToolHint,
 };
 pub use open::{Open, WireValue};
 pub use pager::Pager;
+pub use reference_values::{
+    ReferenceValues, TatbestandskatalogEntry, TatbestandskatalogFilters,
+    TatbestandskatalogGetParams, TatbestandskatalogSearchParams, TatbestandskatalogSearchResponse,
+    TatbestandskatalogShowResponse, TatbestandskatalogSource,
+};
 pub use research_rooms::{
     CreateResearchRoomParams, ResearchRoom, ResearchRoomAllowance, ResearchRoomConnection,
     ResearchRoomCounts, ResearchRoomDroppedConnection, ResearchRoomGroup, ResearchRoomOrganization,

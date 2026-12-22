@@ -38,8 +38,8 @@
     },
     "says": "Covered by your plan: room 2 of 3 included this credit period. Sources included: opening a decision, norm or guidance text of the room in klaracase costs no further credits."
   },
-  "next_step": "Show the user these counts, the target organization (Beispiel Kanzlei), and the price. Call again with the same arguments and confirmed=true only after the user says yes. Nothing was stored or charged.",
-  "api_version": "0.122.0",
+  "next_step": "Preview for Beispiel Kanzlei. Nothing was stored or charged; confirmation is pending before saving.",
+  "api_version": "0.125.0",
   "changelog_url": "https://klaracase.de/docs/mcp/changelog",
   "credits": {
     "metered": true,
