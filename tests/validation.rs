@@ -4,9 +4,10 @@
 mod common;
 
 use klaracase::{
-    Branch, CitationsParams, CreateCitationCheckParams, CreateDatapackageParams,
-    CrossTypeSearchParams, Error, GetDecisionParams, GetNormParams, Klaracase,
-    SearchDecisionsParams, Statute, TatbestandskatalogGetParams, TatbestandskatalogSearchParams,
+    Branch, CitationsParams, CoverageParams, CreateCitationCheckParams, CreateDatapackageParams,
+    CreateResearchRoomParams, CrossTypeSearchParams, Error, FacetField, GetDecisionParams,
+    GetNormParams, Klaracase, SearchDecisionsParams, Statute, TatbestandskatalogGetParams,
+    TatbestandskatalogSearchParams,
 };
 use serde_json::json;
 
@@ -158,6 +159,70 @@ async fn bad_input_sends_no_request() {
         .await
         .unwrap_err();
     assert_refused(&error, "as_of");
+
+    let error = client
+        .decisions()
+        .get_with(
+            "1 StR 185/01",
+            GetDecisionParams::default().passages_for(Vec::<String>::new()),
+        )
+        .await
+        .unwrap_err();
+    assert_refused(&error, "passages_for");
+
+    let error = client
+        .decisions()
+        .get_with(
+            "1 StR 185/01",
+            GetDecisionParams::default().passages_for([
+                "claim 1", "claim 2", "claim 3", "claim 4", "claim 5", "claim 6",
+            ]),
+        )
+        .await
+        .unwrap_err();
+    assert_refused(&error, "passages_for");
+
+    let error = client
+        .decisions()
+        .get_with(
+            "1 StR 185/01",
+            GetDecisionParams::default().passage_for("   "),
+        )
+        .await
+        .unwrap_err();
+    assert_refused(&error, "passages_for");
+
+    let error = client
+        .corpus()
+        .coverage(CoverageParams::default().facet_field(FacetField::CitedNorms))
+        .await
+        .unwrap_err();
+    assert_refused(&error, "facet_norm");
+
+    let error = client
+        .corpus()
+        .coverage(
+            CoverageParams::default()
+                .facet_field(FacetField::CitedNorms)
+                .facet_norm("   "),
+        )
+        .await
+        .unwrap_err();
+    assert_refused(&error, "facet_norm");
+
+    let error = client
+        .citation_checks()
+        .create(CreateCitationCheckParams::from_text("BGH 1 StR 185/01").project_id("   "))
+        .await
+        .unwrap_err();
+    assert_refused(&error, "project_id");
+
+    let error = client
+        .research_rooms()
+        .create(CreateResearchRoomParams::new("Eigenbedarf").project_id("   "))
+        .await
+        .unwrap_err();
+    assert_refused(&error, "project_id");
 
     assert!(
         server.requests().is_empty(),

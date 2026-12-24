@@ -98,9 +98,12 @@ pub fn tool_definitions() -> Vec<Value> {
         ),
         tool(
             "get_decision",
-            "Read one German court decision by UUID, Aktenzeichen or ECLI. The text is cut to 4000 \
-             characters unless you set max_chars.",
-            with_required_property::<GetDecisionParams>("id", "UUID, Aktenzeichen or ECLI"),
+            "Read one German court decision by UUID, Aktenzeichen, ECLI, or official reporter citation. \
+             The text is cut to 4000 characters unless you set max_chars.",
+            with_required_property::<GetDecisionParams>(
+                "id",
+                "UUID, Aktenzeichen, ECLI, or official reporter citation",
+            ),
         ),
         tool(
             "get_norm",

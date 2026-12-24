@@ -70,6 +70,9 @@ fn the_search_schema_names_the_fields_the_wire_uses() {
         "query",
         "court",
         "branch",
+        "spruchkoerper",
+        "area",
+        "sort",
         "document_type",
         "cited_norm",
         "cited_statutes",
@@ -81,6 +84,10 @@ fn the_search_schema_names_the_fields_the_wire_uses() {
         "bridge",
     ] {
         assert!(properties.contains_key(field), "missing `{field}`");
+    }
+    let sort_def = schema["$defs"]["DecisionSort"].to_string();
+    for value in ["relevance", "most_cited"] {
+        assert!(sort_def.contains(value), "`{value}` missing in {sort_def}");
     }
     assert_eq!(schema["required"], json!(["query"]));
     assert!(
@@ -116,7 +123,13 @@ fn the_facet_type_field_is_called_type() {
 fn a_citation_check_needs_text_or_a_document_id() {
     let schema = schema_of::<CreateCitationCheckParams>();
     let properties = schema["properties"].as_object().unwrap();
-    for field in ["text", "document_id", "reference_date"] {
+    for field in [
+        "text",
+        "document_id",
+        "reference_date",
+        "issue_seal",
+        "project_id",
+    ] {
         assert!(properties.contains_key(field), "missing `{field}`");
     }
 }
@@ -133,6 +146,42 @@ fn the_norm_schema_names_as_of() {
     let schema = schema_of::<GetNormParams>();
     let properties = schema["properties"].as_object().unwrap();
     assert!(properties.contains_key("as_of"), "missing `as_of`");
+    // REST v1 `GET /norms/{reference}` resolves `{reference}` from the path only; `references`
+    // in `CONTRACT.md` is an MCP-only Scribe quirk and must never appear on `GetNormParams`.
+    assert!(
+        !properties.contains_key("references"),
+        "`references` is MCP-only and must not be on REST GetNormParams"
+    );
+}
+
+#[test]
+fn the_get_decision_schema_keeps_passages_for_optional() {
+    let schema = schema_of::<GetDecisionParams>();
+    let properties = schema["properties"].as_object().unwrap();
+    assert!(
+        properties.contains_key("passages_for"),
+        "missing `passages_for`"
+    );
+    assert!(
+        schema.get("required").is_none(),
+        "passages_for must stay strictly optional: {schema}"
+    );
+}
+
+#[test]
+fn the_coverage_schema_names_folded_facet_fields() {
+    let schema = schema_of::<CoverageParams>();
+    let properties = schema["properties"].as_object().unwrap();
+    for field in [
+        "branch",
+        "top",
+        "facet_field",
+        "facet_type",
+        "facet_norm",
+        "facet_prefix",
+    ] {
+        assert!(properties.contains_key(field), "missing `{field}`");
+    }
 }
 
 #[test]
@@ -148,6 +197,7 @@ fn the_research_room_schema_has_required_question() {
         "groups",
         "curate",
         "confirmed",
+        "project_id",
     ] {
         assert!(properties.contains_key(field), "missing `{field}`");
     }

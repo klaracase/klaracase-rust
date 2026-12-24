@@ -9,7 +9,7 @@ use crate::common::{Count, Credits};
 use crate::encode::{Query, path_segment};
 use crate::error::Error;
 use crate::open::{Open, response_struct};
-use crate::params::option_setters;
+use crate::params::{invalid, option_setters, require_text};
 use crate::response::Response;
 use crate::types::{Branch, FacetField, FacetType};
 
@@ -19,6 +19,7 @@ use crate::types::{Branch, FacetField, FacetType};
 /// use klaracase::{Branch, CoverageParams};
 ///
 /// let params = CoverageParams::default().branch(Branch::Sozial).top(10);
+/// assert!(params.validate().is_ok());
 /// ```
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schemars", derive(::schemars::JsonSchema))]
@@ -31,6 +32,22 @@ pub struct CoverageParams {
     /// Cap on the per-court rows, busiest first. The server default is 20 and the maximum is 100.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub top: Option<u32>,
+    /// Optional: return indexed filter values for one field instead of coverage totals, for
+    /// example [`FacetField::CourtName`] or [`FacetField::CitedNorms`].
+    /// [`FacetField::CitedNorms`] requires `facet_norm`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub facet_field: Option<Open<FacetField>>,
+    /// Optional artifact scope for `facet_field`: `decision` or `law`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub facet_type: Option<Open<FacetType>>,
+    /// Required when `facet_field` is [`FacetField::CitedNorms`]: norm family to list, for example
+    /// `§ 543 BGB` (server max 120 characters).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub facet_norm: Option<String>,
+    /// Optional case-insensitive prefix filter for `facet_field` (trailing space counts, for
+    /// example `"AG "`; server max 120 characters). Never trimmed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub facet_prefix: Option<String>,
 }
 
 impl CoverageParams {
@@ -40,13 +57,49 @@ impl CoverageParams {
             open(Branch) branch,
             /// Caps the per-court rows.
             plain(u32) top,
+            /// Requests indexed filter values for one field instead of coverage totals.
+            open(FacetField) facet_field,
+            /// Scopes `facet_field` to `decision` or `law`.
+            open(FacetType) facet_type,
+            /// Names the norm family when `facet_field` is `cited_norms`.
+            text facet_norm,
+            /// Case-insensitive prefix filter for `facet_field`. Trailing spaces are kept intact.
+            text facet_prefix,
         }
+    }
+
+    /// Checks the shape of the input without any request: `facet_norm` must be present and
+    /// non-blank when `facet_field` is [`FacetField::CitedNorms`].
+    ///
+    /// # Errors
+    ///
+    /// [`Error::ClientValidation`] with a message that names the argument.
+    pub fn validate(&self) -> Result<(), Error> {
+        if self
+            .facet_field
+            .as_ref()
+            .is_some_and(|field| *field == FacetField::CitedNorms)
+        {
+            match self.facet_norm.as_deref() {
+                Some(norm) => require_text("facet_norm", norm)?,
+                None => {
+                    return Err(invalid(
+                        "`facet_norm` is required when `facet_field` is `cited_norms`",
+                    ));
+                }
+            }
+        }
+        Ok(())
     }
 
     fn to_query(&self) -> Query {
         let mut query = Query::new();
         query.push_opt("branch", &self.branch);
         query.push_opt("top", &self.top);
+        query.push_opt("facet_field", &self.facet_field);
+        query.push_opt("facet_type", &self.facet_type);
+        query.push_opt("facet_norm", &self.facet_norm);
+        query.push_opt("facet_prefix", &self.facet_prefix);
         query
     }
 }
@@ -188,6 +241,22 @@ response_struct! {
         opt filter_coverage_caveats: String,
         /// Statute coverage.
         opt law_coverage: LawCoverage,
+        /// When `facet_field` was set: the field that was listed.
+        opt field: String,
+        /// When `facet_field` was set: what the field applies to, for example `DECISION`.
+        opt applies_to: String,
+        /// When `facet_field` was set: value to count, busiest first.
+        opt values: FacetValues,
+        /// When `facet_field` was set: how many values exist.
+        opt total_values: u64,
+        /// When `facet_field` was set: whether `values` was cut at `value_limit`.
+        opt truncated: bool,
+        /// When `facet_field` was set: the most values one answer holds.
+        opt value_limit: u64,
+        /// When `facet_field` was set: what the counts count.
+        opt count_basis: String,
+        /// When `facet_field` is `cited_norms`: the canonical norm that was listed.
+        opt norm: String,
         /// The API version of the answer.
         opt api_version: String,
         /// Link to the changelog.
@@ -364,6 +433,7 @@ impl Corpus<'_> {
         &self,
         params: CoverageParams,
     ) -> Result<Response<CorpusCoverage>, Error> {
+        self.client.checked(params.validate())?;
         self.client
             .execute(Request::get("/corpus/coverage", params.to_query()))
             .await

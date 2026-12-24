@@ -12,8 +12,8 @@ use crate::pager::{PageEnd, PageRequest, Pager};
 use crate::params::{check_date, check_date_range, invalid, option_setters, require_text};
 use crate::response::Response;
 use crate::types::{
-    ArtifactType, Branch, Confidence, Depth, Direction, DocumentType, Jurisdiction, Mode,
-    ResolutionStatus, Statute,
+    ArtifactType, Branch, Confidence, DecisionSort, Depth, Direction, DocumentType, Jurisdiction,
+    Mode, ResolutionStatus, Statute,
 };
 
 /// Parameters of [`Decisions::search`].
@@ -51,6 +51,17 @@ pub struct SearchDecisionsParams {
     /// The Gerichtsbarkeit of the deciding court.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub branch: Option<Open<Branch>>,
+    /// Chamber or senate filter (Spruchkörper), for example `VIII. Zivilsenat` or `2. Senat`
+    /// (server max 120 characters).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spruchkoerper: Option<String>,
+    /// Legal subject area filter (Rechtsgebiet), for example `Mietrecht` or `Arbeitsrecht`
+    /// (server max 120 characters).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub area: Option<String>,
+    /// Result ordering. The server default is relevance.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sort: Option<Open<DecisionSort>>,
     /// One decision document type.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub document_type: Option<Open<DocumentType>>,
@@ -88,6 +99,9 @@ impl SearchDecisionsParams {
             query: query.into(),
             court: None,
             branch: None,
+            spruchkoerper: None,
+            area: None,
+            sort: None,
             document_type: None,
             cited_norm: None,
             cited_statutes: Vec::new(),
@@ -106,6 +120,12 @@ impl SearchDecisionsParams {
             text court,
             /// Sets the Gerichtsbarkeit filter.
             open(Branch) branch,
+            /// Sets the chamber or senate filter (Spruchkörper).
+            text spruchkoerper,
+            /// Sets the legal subject area filter (Rechtsgebiet).
+            text area,
+            /// Sets the result ordering (`relevance` or `most_cited`).
+            open(DecisionSort) sort,
             /// Restricts the search to one document type.
             open(DocumentType) document_type,
             /// Restricts the search to decisions that cite this norm, for example `§ 906 BGB`.
@@ -164,6 +184,9 @@ impl SearchDecisionsParams {
         query.push("query", self.query.as_str());
         query.push_opt("court", &self.court);
         query.push_opt("branch", &self.branch);
+        query.push_opt("spruchkoerper", &self.spruchkoerper);
+        query.push_opt("area", &self.area);
+        query.push_opt("sort", &self.sort);
         query.push_opt("document_type", &self.document_type);
         query.push_opt("cited_norm", &self.cited_norm);
         query.push_list("cited_statutes", &self.cited_statutes);
@@ -174,6 +197,42 @@ impl SearchDecisionsParams {
         query.push_opt("page", &self.page);
         query.push_opt("bridge", &self.bridge);
         query
+    }
+}
+
+response_struct! {
+    /// The later decision named in a [`ProceduralOutcome`] pointer.
+    ProceduralOutcomeDecidedBy {
+        /// The artifact id of the deciding decision.
+        opt artifact_id: String,
+        /// The court short form of the deciding decision.
+        opt court: String,
+        /// The decision date (`YYYY-MM-DD`) of the deciding decision.
+        opt date: String,
+        /// The Aktenzeichen of the deciding decision.
+        opt aktenzeichen: String,
+    }
+}
+
+response_struct! {
+    /// A neutral pointer to a later decision in the proceeding's instance chain.
+    ///
+    /// Absence of `procedural_outcomes` carries no information in either direction.
+    ProceduralOutcome {
+        /// Surfaced neutral state (currently `rechtsmittel_entschieden`).
+        opt state: String,
+        /// Verbatim German pointer string to render, for example
+        /// `Rechtsmittel entschieden – siehe BGH, VIII ZR 271/17`.
+        opt pointer_de: String,
+        /// The deciding court's own Tenor formula (for example `aufgehoben`, `zurueckgewiesen`,
+        /// `verworfen`, or `unparsed`).
+        opt rechtsmittel_outcome: String,
+        /// How the outcome was derived (for example `tenor_pattern`).
+        opt outcome_source: String,
+        /// Verbatim Tenor sentence quoted as evidence, when present.
+        opt outcome_evidence: String,
+        /// The deciding decision in the corpus.
+        opt decided_by: ProceduralOutcomeDecidedBy,
     }
 }
 
@@ -212,6 +271,11 @@ response_struct! {
         opt fortgeltung_checked: bool,
         /// The German note about Fortgeltung.
         opt fortgeltung_note: String,
+        /// Optional neutral pointers to later decisions in the proceeding's instance chain.
+        /// Omitted when none are surfaced; absence carries no information in either direction.
+        opt procedural_outcomes: Vec<ProceduralOutcome>,
+        /// Caveat explaining the scope of `procedural_outcomes`, present alongside it.
+        opt procedural_outcome_note: String,
         /// How sure the ranker is about this hit.
         opt confidence: Open<Confidence>,
     }
@@ -238,6 +302,8 @@ response_struct! {
         opt page: u64,
         /// The limit applied.
         opt limit: u64,
+        /// The result ordering applied when other than the default (`relevance`).
+        opt sort: Open<DecisionSort>,
         /// The retrieval mode used.
         opt mode: Open<Mode>,
         /// Decisions that many hits cite. The API has never sent an element, so the element type
@@ -255,6 +321,9 @@ response_struct! {
         opt credits: Credits,
     }
 }
+
+/// Maximum claims accepted by `GetDecisionParams::passages_for`.
+const MAX_PASSAGES_FOR: usize = 5;
 
 /// Parameters of [`Decisions::get`] and [`Decisions::get_with`].
 ///
@@ -287,6 +356,11 @@ pub struct GetDecisionParams {
     /// Decision date (`YYYY-MM-DD`) that disambiguates an Aktenzeichen.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
+    /// Optional 1 to 5 claim strings (server requires 5 to 500 characters each): locates top
+    /// verbatim passages with Randnummer and section anchors locally inside this decision.
+    /// Strictly optional on the server.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub passages_for: Option<Vec<String>>,
 }
 
 impl GetDecisionParams {
@@ -307,8 +381,28 @@ impl GetDecisionParams {
         }
     }
 
-    /// Checks the shape of the input without any request: `date` is `YYYY-MM-DD` and `rn_from` is
-    /// not above `rn_to`.
+    /// Appends one claim to `passages_for`.
+    #[must_use]
+    pub fn passage_for(mut self, claim: impl Into<String>) -> Self {
+        self.passages_for
+            .get_or_insert_with(Vec::new)
+            .push(claim.into());
+        self
+    }
+
+    /// Sets or replaces the `passages_for` claim list (1 to 5 claims).
+    #[must_use]
+    pub fn passages_for<I, S>(mut self, claims: I) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        self.passages_for = Some(claims.into_iter().map(Into::into).collect());
+        self
+    }
+
+    /// Checks the shape of the input without any request: `date` is `YYYY-MM-DD`, `rn_from` is
+    /// not above `rn_to`, and when `passages_for` is set it holds 1 to 5 non-blank claims.
     ///
     /// # Errors
     ///
@@ -318,6 +412,17 @@ impl GetDecisionParams {
         if let (Some(from), Some(to)) = (self.rn_from, self.rn_to) {
             if from > to {
                 return Err(invalid("`rn_from` must not be above `rn_to`"));
+            }
+        }
+        if let Some(claims) = &self.passages_for {
+            if claims.is_empty() || claims.len() > MAX_PASSAGES_FOR {
+                return Err(invalid(format!(
+                    "`passages_for` must hold 1 to {MAX_PASSAGES_FOR} claims, got {}",
+                    claims.len()
+                )));
+            }
+            for claim in claims {
+                require_text("passages_for[]", claim)?;
             }
         }
         Ok(())
@@ -331,7 +436,38 @@ impl GetDecisionParams {
         query.push_opt("section", &self.section);
         query.push_opt("court", &self.court);
         query.push_opt("date", &self.date);
+        if let Some(claims) = &self.passages_for {
+            query.push_list("passages_for", claims);
+        }
         query
+    }
+}
+
+response_struct! {
+    /// One verbatim passage located inside a decision for a `passages_for` claim.
+    DecisionPassageMatch {
+        /// First Randnummer of the passage, when anchored.
+        opt rn_start: u64,
+        /// Last Randnummer of the passage, when anchored.
+        opt rn_end: u64,
+        /// Section heading containing the passage, when known.
+        opt section: String,
+        /// Verbatim excerpt from the stored decision text.
+        req excerpt: String,
+        /// Lexical terms and statute references from the claim matched in this passage.
+        list matched_terms: String,
+        /// Lexical coverage band: `strong`, `partial`, or `weak`.
+        req match_strength: String,
+    }
+}
+
+response_struct! {
+    /// Local passage matches for one claim passed in [`GetDecisionParams::passages_for`].
+    DecisionPassageClaimMatch {
+        /// The claim string as submitted.
+        req claim: String,
+        /// Top matching verbatim passages for this claim.
+        list matches: DecisionPassageMatch,
     }
 }
 
@@ -397,8 +533,17 @@ response_struct! {
         opt fortgeltung_checked: bool,
         /// The German note about Fortgeltung.
         opt fortgeltung_note: String,
+        /// Optional neutral pointers to later decisions in the proceeding's instance chain.
+        /// Omitted when none are surfaced; absence carries no information in either direction.
+        opt procedural_outcomes: Vec<ProceduralOutcome>,
+        /// Caveat explaining the scope of `procedural_outcomes`, present alongside it.
+        opt procedural_outcome_note: String,
         /// The text of the decision, or the requested slice of it.
         opt full_text: String,
+        /// Local passage matches per claim when `passages_for` was requested.
+        opt passages_for: Vec<DecisionPassageClaimMatch>,
+        /// Caveat explaining that `passages_for` is a local lexical retrieval pointer.
+        opt passages_for_note: String,
         /// The length of the whole text in characters.
         opt text_length: u64,
         /// The length of the served slice in characters.
@@ -694,8 +839,11 @@ impl<'a> Decisions<'a> {
             .await
     }
 
-    /// Reads one decision. `GET /decisions/{id}`. The id is a UUID, an Aktenzeichen or an ECLI. The
-    /// client encodes it as one path segment. One credit per decision per credit period.
+    /// Reads one decision. `GET /decisions/{id}`.
+    ///
+    /// The `id` is a UUID, an Aktenzeichen, an ECLI, or an official reporter citation (`BVerfGE`,
+    /// or corroborated `BGHZ`/`BGHSt`/`BSGE`/`BAGE`/`BFHE`/`BVerwGE`/`BVerfGK`). The client
+    /// encodes it as one path segment. Two credits per decision per credit period.
     ///
     /// ```no_run
     /// use klaracase::Klaracase;
@@ -713,7 +861,10 @@ impl<'a> Decisions<'a> {
         self.get_with(id, GetDecisionParams::default()).await
     }
 
-    /// Reads one decision, or a slice of it. `GET /decisions/{id}`.
+    /// Reads one decision, a slice of it, or local passage matches for claims. `GET /decisions/{id}`.
+    ///
+    /// The `id` is a UUID, an Aktenzeichen, an ECLI, or an official reporter citation (`BVerfGE`,
+    /// or corroborated `BGHZ`/`BGHSt`/`BSGE`/`BAGE`/`BFHE`/`BVerwGE`/`BVerfGK`).
     ///
     /// ```no_run
     /// use klaracase::{GetDecisionParams, Klaracase};
@@ -792,6 +943,12 @@ impl SearchRequest<'_> {
             text court,
             /// Sets the Gerichtsbarkeit filter.
             open(Branch) branch,
+            /// Sets the chamber or senate filter (Spruchkörper).
+            text spruchkoerper,
+            /// Sets the legal subject area filter (Rechtsgebiet).
+            text area,
+            /// Sets the result ordering (`relevance` or `most_cited`).
+            open(DecisionSort) sort,
             /// Restricts the search to one document type.
             open(DocumentType) document_type,
             /// Restricts the search to decisions that cite this norm, for example `§ 906 BGB`.

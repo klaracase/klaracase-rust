@@ -1,4 +1,4 @@
-# Klaracase REST API v1 contract (generated from openapi-v1.json, version 0.125.0)
+# Klaracase REST API v1 contract (generated from openapi-v1.json, version 0.126.0)
 
 Base URL: https://klaracase.de/api/v1
 
@@ -6,6 +6,128 @@ Auth: `Authorization: Bearer <token>` (Sanctum personal access token, org-pinned
 
 Every response carries `X-Klaracase-Api-Release`. Every error is RFC 9457 `application/problem+json`.
 
+
+## POST /beleggate/check
+
+**Verify an E-Rechnung attachment**
+
+Verifies a German E-Rechnung (XRechnung XML or hybrid ZUGFeRD/Factur-X PDF, up to 15 MB),
+appends the verification result to the organization's SHA-256 GoBD hash chain, and returns
+canonical UStG/BMF references plus a signed GoBD Pruefprotokoll PDF download URL.
+
+
+### Responses
+
+- **200** Success
+  `application/json` example:
+```json
+{
+ "verdict": "green",
+ "checks": {
+  "errors": [],
+  "warnings": [],
+  "visual_warnings": [],
+  "tamper_flags": [],
+  "attachment_name": "invoice.xml",
+  "visual_crosscheck_performed": false,
+  "invoice_summary": {
+   "doc_type": "invoice",
+   "invoice_number": "RE-2026-0001",
+   "issue_date": "2026-12-12",
+   "currency": "EUR",
+   "total_gross_cents": 11900,
+   "erechnung_format": "xrechnung",
+   "erechnung_profile": "EN16931"
+  }
+ },
+ "ustg_bmf_links": [
+  {
+   "citation": "§ 14 UStG",
+   "title": "Ausstellung von Rechnungen und Pflichtangaben fuer E-Rechnungen",
+   "url": "https://klaracase.de/api/v1/norms/%C2%A7%2014%20UStG",
+   "reason": "Gesetzliche Grundlage fuer elektronische Rechnungen im strukturierten Format (EN 16931)."
+  }
+ ],
+ "protocol_id": "0193b0c6-3c4d-7e5f-8a60-7c8d9e0f1a2b",
+ "chain_hash": "a3f4c890123456789abcdef0123456789abcdef0123456789abcdef012345678",
+ "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+ "payload_sha256": "b7e2109876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+ "seq": 1,
+ "checked_at": "2026-12-12T15:00:00+00:00",
+ "protocol_pdf_url": "https://klaracase.de/beleggate/protocols/0193b0c6-3c4d-7e5f-8a60-7c8d9e0f1a2b/pdf?expires=1797091200&signature=example",
+ "api_version": "0.126.0",
+ "changelog_url": "https://klaracase.de/docs/mcp/changelog",
+ "credits": {
+  "metered": true,
+  "cost": 0,
+  "credits_remaining": 18,
+  "included": false,
+  "covered_by": null
+ }
+}
+```
+- **401** Unauthenticated
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#unauthenticated",
+ "title": "Unauthorized",
+ "status": 401,
+ "detail": "Authentication is required. Send a Klaracase API token as a Bearer token.",
+ "code": "unauthenticated"
+}
+```
+- **403** Forbidden
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#token_ability_missing",
+ "title": "Forbidden",
+ "status": 403,
+ "detail": "This API token does not carry the `beleggate:check` ability this endpoint needs. Nothing was executed and nothing was charged. Create a token with that ability in Settings, API tokens.",
+ "code": "token_ability_missing",
+ "required_ability": "beleggate:check"
+}
+```
+- **409** Conflict
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#token_org_missing",
+ "title": "Conflict",
+ "status": 409,
+ "detail": "This API token was created before tokens named an organization, so the API cannot tell which organization it acts for. Create a new token in Settings, API tokens; it acts for the organization you have open.",
+ "code": "token_org_missing"
+}
+```
+- **422** Validation error
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#validation_failed",
+ "title": "Unprocessable Content",
+ "status": 422,
+ "detail": "The selected id is invalid.",
+ "code": "validation_failed",
+ "errors": {
+  "id": [
+   "The selected id is invalid."
+  ]
+ }
+}
+```
+- **429** Too many requests
+  `application/problem+json` example:
+```json
+{
+ "type": "https://klaracase.de/docs/api/errors#rate_limited",
+ "title": "Too Many Requests",
+ "status": 429,
+ "detail": "Too many requests for this token. Wait `retry_after_seconds` and retry. Nothing was executed and nothing was charged.",
+ "code": "rate_limited",
+ "retry_after_seconds": 42
+}
+```
 
 ## POST /citation-checks
 
@@ -26,6 +148,8 @@ Content-Type: `application/json`
 
 - `text` (string): The German legal text to verify, e.g. a Schriftsatz paragraph citing "§ 573 BGB" and "VIII ZR 232/15" (min 50 characters, max 20000; longer documents are checked in the Citation Check of the web app). The length is a floor, not the gate: the text must also look like German legal text. Response offsets are Unicode codepoint offsets into THIS exact string.
 - `reference_date` (string): OPTIONAL document date, ISO `YYYY-MM-DD`, e.g. "2016-12-14". It is applied to every statute citation whose own sentence names no date; a sentence that states its own date always wins. It gates the pre-reform-numbering advisory and changes no verdict. Each finding reports which date it used in `evidence.citation_date_source` (`sentence` | `reference_date` | `none`).
+- `issue_seal` (boolean): OPTIONAL (default false). Set true to also issue an append-only, zero-PII verify.klaracase.de verification seal (`mode: mcp_corpus_only`, corpus-only scope) for the checked text at 0 extra credits.
+- `project_id` (string): Optional workspace project UUID to link this citation check run to.
 - `document_id` (string): The id of an upload whose `status` is `ready` (POST /citation-checks takes this or `text`, never both). The check consumes the upload.
 
 ### Responses
@@ -139,7 +263,7 @@ Content-Type: `application/json`
  "completed_at": "2026-10-01T10:00:00+00:00",
  "created_at": "2026-10-01T10:00:00+00:00",
  "payload_truncated": false,
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -353,7 +477,7 @@ A run made through the API by your organization, read back by its id. Free.
  "completed_at": "2026-10-01T10:00:00+00:00",
  "created_at": "2026-10-01T10:00:00+00:00",
  "payload_truncated": false,
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -470,7 +594,7 @@ Content-Type: `multipart/form-data`
  "error_code": null,
  "expires_at": "2026-10-02T10:00:00+00:00",
  "created_at": "2026-10-01T10:00:00+00:00",
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -569,7 +693,7 @@ Free.
  "error_code": null,
  "expires_at": "2026-10-02T10:00:00+00:00",
  "created_at": "2026-10-01T10:00:00+00:00",
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -747,7 +871,7 @@ whatever the direction, depth or page; paging is free.
  },
  "fortgeltung_checked": false,
  "fortgeltung_note": "Rechtskraft/Fortgeltung (whether a decision is still good law) is NOT checked. A decision returned here may have been quashed or superseded on appeal, and the ABSENCE of any such note is not evidence that it still stands.",
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -865,8 +989,12 @@ The figures in the example are illustrative.
 
 ### Parameters
 
-- `branch` (query, string enum[ordentlich, verwaltung, sozial, arbeit, finanz, verfassung, patent, unbekannt]) nullable: Scope the report to one Gerichtsbarkeit slug, e.g. "finanz". A branch is a COURT JURISDICTION, not a legal subject area: "patent" covers the Bundespatentgericht and the EPO Boards of Appeal. Omit to report every branch.
-- `top` (query, integer) nullable: Cap on the per-court rows, busiest first, e.g. 10 (default 20, max 100). The branch rollup is never capped.
+- `branch` (query, string enum[ordentlich, verwaltung, sozial, arbeit, finanz, verfassung, patent, unbekannt]) nullable: Scope coverage to one Gerichtsbarkeit slug, e.g. "finanz". Court jurisdiction only: "patent" covers Bundespatentgericht and EPO Boards of Appeal.
+- `top` (query, integer) nullable: Cap on per-court rows, busiest first (default 20, max 100).
+- `facet_field` (query, string enum[court_name, court_branch, document_type, jurisdiction, law_type, issuer, guidance_kind, subject_area, cited_norms]) nullable: Optional: return indexed filter values for one field instead of coverage totals (e.g. "court_name", "cited_norms"). "cited_norms" requires `facet_norm`.
+- `facet_type` (query, string enum[decision, law]) nullable: Optional artifact scope for `facet_field`: "decision" or "law".
+- `facet_norm` (query, string) nullable: Required with `facet_field="cited_norms"`: norm family to list, e.g. "§ 543 BGB".
+- `facet_prefix` (query, string) nullable: Optional case-insensitive prefix filter for `facet_field` (trailing space counts, e.g. "AG ").
 
 ### Responses
 
@@ -971,7 +1099,7 @@ The figures in the example are illustrative.
    "EMRK"
   ]
  },
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -1096,7 +1224,7 @@ example are illustrative.
  "value_limit": 500,
  "count_basis": "indexed_passages",
  "as_of": "2026-10-01T09:40:00+00:00",
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -1264,7 +1392,7 @@ Content-Type: `application/json`
  "truncated": false,
  "payload_truncated": false,
  "assembled_at": "2026-10-01T10:00:00+00:00",
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -1377,6 +1505,7 @@ reading it again, in any slice, costs nothing more.
 - `section` (query, string) nullable: Optional named section instead of the whole text, e.g. "Leitsatz". One of: Tenor, Leitsatz, Tatbestand, Gründe (case-insensitive). `available_sections` lists the sections a decision has.
 - `court` (query, string) nullable: Optional disambiguator for an Aktenzeichen `id`: the court short form, e.g. "BGH". Matched as a whole-word prefix. Ignored for UUID lookups.
 - `date` (query, string) nullable: Optional disambiguator for an Aktenzeichen `id`: the decision date in YYYY-MM-DD, e.g. "2018-04-11".
+- `passages_for` (query, required, array of string): Optional 1-5 claims: returns top verbatim passages with Randnummer/section anchors located locally inside this decision (same 2-credit unlock; follow-up calls on the same decision cost 0).
 
 ### Responses
 
@@ -1417,7 +1546,7 @@ reading it again, in any slice, costs nothing more.
  },
  "available_range_scope": "decision",
  "has_rn_anchors": true,
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -1584,7 +1713,7 @@ section answers its contents free.
  "links": {
   "self_url": "/api/v1/guidance/01a1af08-3e92-7003-a911-da35965dec12?section=R%204.5"
  },
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -1707,6 +1836,7 @@ again on the same day does not count against it.
 
 ### Parameters
 
+- `references` (query, required, array of string): 1-10 statute citations to fetch in one call, e.g. ["§ 535 BGB", "§ 536 BGB", "§ 573 BGB"]. Counts 1 per unique newly served norm.
 - `jurisdiction` (query, string) nullable: DE or EU, e.g. "EU"; only read when the abbreviation is ambiguous.
 - `as_of` (query, string) nullable: Optional YYYY-MM-DD, e.g. "2020-01-01": the text we held that day, not the one in force.
 
@@ -1774,7 +1904,7 @@ again on the same day does not count against it.
   "decisions_citing_url": "/api/v1/decisions/search?cited_norm=%C2%A7%20535%20BGB",
   "self_url": "/api/v1/norms/%C2%A7%20535%20BGB"
  },
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -1841,11 +1971,11 @@ again on the same day does not count against it.
  "type": "https://klaracase.de/docs/api/errors#validation_failed",
  "title": "Unprocessable Content",
  "status": 422,
- "detail": "The selected jurisdiction is invalid.",
+ "detail": "The selected references is invalid.",
  "code": "validation_failed",
  "errors": {
-  "jurisdiction": [
-   "The selected jurisdiction is invalid."
+  "references": [
+   "The selected references is invalid."
   ]
  }
 }
@@ -1931,7 +2061,7 @@ Free (0 credits). Every answer carries the mandatory KBA attribution and source 
   "attribution": "Quelle: Kraftfahrt-Bundesamt, Bundeseinheitlicher Tatbestandskatalog, 15.1 Auflage",
   "url": "https://www.kba.de/DE/Themen/ZentraleRegister/FAER/BT_KAT_OWI/btkat_node.html"
  },
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -2059,7 +2189,7 @@ its 6-digit Tatbestandsnummer, valid today or on `as_of`: the single-entry twin 
   "attribution": "Quelle: Kraftfahrt-Bundesamt, Bundeseinheitlicher Tatbestandskatalog, 15.1 Auflage",
   "url": "https://www.kba.de/DE/Themen/ZentraleRegister/FAER/BT_KAT_OWI/btkat_node.html"
  },
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -2178,6 +2308,7 @@ Content-Type: `application/json`
 - `groups` (array of object): Optional, at most 12: lines of case law.
 - `curate` (string): "passed" (default): you pass the connections. "auto": klaracase selects the sources itself, where offered.
 - `confirmed` (boolean): false (default): a preview that stores and charges nothing. true: store the room, ONLY after the user said yes to the preview.
+- `project_id` (string): Optional workspace project UUID to link this room to.
 
 ### Responses
 
@@ -2225,7 +2356,7 @@ Content-Type: `application/json`
   "says": "Covered by your plan: room 2 of 3 included this credit period. Sources included: opening a decision, norm or guidance text of the room in klaracase costs no further credits."
  },
  "next_step": "Preview for Beispiel Kanzlei. Nothing was stored or charged; confirmation is pending before saving.",
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -2335,8 +2466,11 @@ the combinations left in `refinements_left`. A search that finds nothing costs n
 ### Parameters
 
 - `query` (query, required, string): Search query in German legal-concept phrasing, e.g. "Widerrufsrecht Fernabsatzvertrag Wertersatz Verbraucher". 2-500 characters; longer input is REJECTED.
-- `court` (query, string) nullable: Court filter on the indexed court name: the court, not the chamber, e.g. "BGH" or "OLG Hamm" (values: list_facets(field="court_name")).
+- `court` (query, string) nullable: Court filter on the indexed court name: the court, not the chamber, e.g. "BGH" or "OLG Hamm" (values: corpus_coverage(facet_field="court_name")).
 - `branch` (query, string enum[ordentlich, verwaltung, sozial, arbeit, finanz, verfassung, patent, unbekannt]) nullable: Gerichtsbarkeit (court branch) filter, e.g. "arbeit". It names the COURT JURISDICTION that decided the case, not the legal subject area. "patent" covers the Bundespatentgericht and the EPO Boards of Appeal: BGH patent decisions sit under "ordentlich".
+- `spruchkoerper` (query, string) nullable: Chamber or senate filter (Spruchkörper), e.g. "VIII. Zivilsenat" or "2. Senat".
+- `area` (query, string) nullable: Legal subject area filter (Rechtsgebiet), e.g. "Mietrecht" or "Arbeitsrecht".
+- `sort` (query, string enum[relevance, most_cited]) nullable: Result ordering: "relevance" (default) or "most_cited" (by inbound corpus citations, then prominence and date).
 - `document_type` (query, string enum[Urteil, Beschluss, Verfügung, Sonstige, Gerichtsbescheid, Schlussanträge]) nullable: One decision document type, e.g. "Urteil".
 - `cited_norm` (query, string) nullable: Decisions whose extracted Normenkette cites this statute, e.g. "§ 906 BGB". One §-token; subdivisions nest ("§ 823 BGB" matches "§ 823 Abs. 1 BGB").
 - `cited_statutes` (query, array of string enum[StGB, StPO, InsO, DSGVO, GDPR, BDSG, BauGB, BBauG, BauNVO, StVG, StVO, FeV, StVZO, FZV, PflVG, BKatV, KfzPflVV]): Any section of these statutes, e.g. ["StGB", "StPO"]. One of: StGB, StPO, InsO, DSGVO, GDPR, BDSG, BauGB, BBauG, BauNVO, StVG, StVO, FeV, StVZO, FZV, PflVG, BKatV, KfzPflVV.
@@ -2397,7 +2531,7 @@ the combinations left in `refinements_left`. A search that finds nothing costs n
   "reason": "no_lay_term",
   "note": "Nothing was added to your query: it was retrieved exactly as you typed it. …"
  },
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,
@@ -2510,7 +2644,7 @@ the key is absent on every other answer.
 ### Parameters
 
 - `query` (query, required, string): Search query, German legal-concept phrasing, e.g. "Widerrufsrecht Fernabsatzvertrag Wertersatz Verbraucher". 2-500 characters; longer input is REJECTED, not truncated.
-- `jurisdiction` (query, string) nullable: Jurisdiction code. It narrows the LAWS section only, so it never empties another section. Values `DE`, `EU` (EU law and the Treaties), `XI` (international); counts via list_facets.
+- `jurisdiction` (query, string) nullable: Jurisdiction code: narrows the LAWS section only (`DE`, `EU` law and Treaties, `XI` international); counts via corpus_coverage(facet_field="jurisdiction").
 - `court` (query, string) nullable: Court, canonical German short form, e.g. "BGH".
 - `branch` (query, string enum[ordentlich, verwaltung, sozial, arbeit, finanz, verfassung, patent, unbekannt]) nullable: Gerichtsbarkeit: the COURT JURISDICTION that decided the case, not the legal subject area. "patent" covers the Bundespatentgericht and the EPO Boards of Appeal; BGH patent decisions sit under "ordentlich".
 - `date_from` (query, string) nullable: Earliest decision date, inclusive, YYYY-MM-DD, e.g. "2015-01-01". Decisions section only.
@@ -2622,7 +2756,7 @@ the key is absent on every other answer.
  },
  "frequently_cited_by_results": [],
  "norms_cited_by_decision_results": [],
- "api_version": "0.125.0",
+ "api_version": "0.126.0",
  "changelog_url": "https://klaracase.de/docs/mcp/changelog",
  "credits": {
   "metered": true,

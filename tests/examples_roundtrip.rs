@@ -5,9 +5,9 @@
 
 use klaracase::{
     CitationCheckRun, CitationGraph, CorpusCoverage, CrossTypeSearchResults, Datapackage, Decision,
-    DecisionSearchResults, DocumentReceipt, Extras, Facets, Guidance, InsufficientCreditsReason,
-    Norm, Open, ResearchRoom, RunStatus, TatbestandskatalogSearchResponse,
-    TatbestandskatalogShowResponse, Verdict, WireValue,
+    DecisionSearchResults, DecisionSort, DocumentReceipt, Extras, Facets, Guidance,
+    InsufficientCreditsReason, Norm, Open, ResearchRoom, RunStatus,
+    TatbestandskatalogSearchResponse, TatbestandskatalogShowResponse, Verdict, WireValue,
 };
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -554,4 +554,84 @@ fn every_insufficient_credits_reason_round_trips_and_a_later_one_stays_a_string(
         serde_json::from_value(json!("plan_on_hold")).unwrap();
     assert_eq!(later.known(), None);
     assert_eq!(serde_json::to_value(&later).unwrap(), json!("plan_on_hold"));
+}
+
+// ---------------------------------------------------------------------------------------------
+// API 0.126.0: sort, passages_for, verification_seal, procedural_outcomes, folded facets
+// ---------------------------------------------------------------------------------------------
+
+#[test]
+fn decision_sort_round_trips_and_unknown_sort_stays_a_string() {
+    for sort in [DecisionSort::Relevance, DecisionSort::MostCited] {
+        assert_eq!(DecisionSort::from_wire(sort.as_str()), Some(sort));
+        assert_eq!(sort.as_str().parse::<DecisionSort>(), Ok(sort));
+    }
+    let later: Open<DecisionSort> = serde_json::from_value(json!("newest_first")).unwrap();
+    assert_eq!(later.known(), None);
+    assert_eq!(serde_json::to_value(&later).unwrap(), json!("newest_first"));
+}
+
+#[test]
+fn api_0_126_0_optional_response_blocks_round_trip_with_no_undeclared_keys() {
+    // 1. Decision with passages_for + passages_for_note + procedural_outcomes
+    let mut decision = example("decisions.show");
+    decision["passages_for"] = json!([
+        {
+            "claim": "Vermögensbetreuungspflicht nach § 266 StGB",
+            "matches": [
+                {
+                    "rn_start": 12,
+                    "rn_end": 12,
+                    "section": "Gründe",
+                    "excerpt": "Eine Vermögensbetreuungspflicht setzt voraus...",
+                    "matched_terms": ["vermögensbetreuungspflicht", "§ 266 stgb"],
+                    "match_strength": "strong"
+                }
+            ]
+        }
+    ]);
+    decision["passages_for_note"] = json!("Local lexical retrieval pointer.");
+    decision["procedural_outcomes"] = json!([
+        {
+            "state": "rechtsmittel_entschieden",
+            "pointer_de": "Rechtsmittel entschieden – siehe BGH, 1 StR 185/01",
+            "rechtsmittel_outcome": "zurueckgewiesen",
+            "outcome_source": "tenor_pattern",
+            "outcome_evidence": null,
+            "decided_by": {
+                "artifact_id": "0193b0c7-1a2b-7c3d-8e4f-5a6b7c8d9e99",
+                "court": "BGH",
+                "date": "2001-11-15",
+                "aktenzeichen": "1 StR 185/01"
+            }
+        }
+    ]);
+    decision["procedural_outcome_note"] = json!("Procedural fact only.");
+    assert!(!has_undeclared_key::<Decision>(&decision));
+    let written = round_trip::<Decision>(&decision).unwrap();
+    assert_eq!(strip_nulls(&written), strip_nulls(&decision));
+
+    // 2. CitationCheckRun with verification_seal (including null corpus_snapshot_date)
+    let mut run = example("citation-checks.store");
+    run["verification_seal"] = json!({
+        "seal_id": "seal_0193b0c7",
+        "verify_url": "https://verify.klaracase.de/s/seal_0193b0c7",
+        "mode": "mcp_corpus_only",
+        "mode_label": "MCP (Corpus Only)",
+        "document_sha256": "0".repeat(64),
+        "corpus_snapshot_date": null,
+        "issued_at": "2026-12-24T12:00:00+00:00",
+        "total_citations": 2,
+        "verified_count": 2,
+        "not_found_count": 0,
+        "flagged_count": 0,
+        "scope_disclosure": "Corpus-only attestation."
+    });
+    assert!(!has_undeclared_key::<CitationCheckRun>(&run));
+    let written = round_trip::<CitationCheckRun>(&run).unwrap();
+    assert_eq!(strip_nulls(&written), strip_nulls(&run));
+
+    // 3. CorpusCoverage decoding a folded facet response
+    let facets = example("corpus.facets");
+    assert!(!has_undeclared_key::<CorpusCoverage>(&facets));
 }

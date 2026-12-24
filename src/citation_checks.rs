@@ -16,6 +16,7 @@ use serde_json::Value;
 use crate::client::{Klaracase, Request};
 use crate::common::Credits;
 use crate::common::slice_code_points;
+use crate::decisions::ProceduralOutcome;
 use crate::documents::{UploadParams, WaitParams};
 use crate::encode::{Query, path_segment};
 use crate::error::Error;
@@ -54,6 +55,13 @@ pub struct CreateCitationCheckParams {
     /// no date.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reference_date: Option<String>,
+    /// Set `true` to also issue an append-only, zero-PII `verify.klaracase.de` verification seal
+    /// for the checked text at 0 extra credits. The server default is `false`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub issue_seal: Option<bool>,
+    /// Optional workspace project UUID to link this citation check run to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub project_id: Option<String>,
 }
 
 impl CreateCitationCheckParams {
@@ -64,6 +72,8 @@ impl CreateCitationCheckParams {
             text: Some(text.into()),
             document_id: None,
             reference_date: None,
+            issue_seal: None,
+            project_id: None,
         }
     }
 
@@ -74,6 +84,8 @@ impl CreateCitationCheckParams {
             text: None,
             document_id: Some(document_id.into()),
             reference_date: None,
+            issue_seal: None,
+            project_id: None,
         }
     }
 
@@ -85,11 +97,16 @@ impl CreateCitationCheckParams {
             text document_id,
             /// Sets the document date (`YYYY-MM-DD`).
             text reference_date,
+            /// Whether to also issue a zero-PII `verify.klaracase.de` verification seal.
+            plain(bool) issue_seal,
+            /// Sets the optional workspace project UUID to link this run to.
+            text project_id,
         }
     }
 
     /// Checks the shape of the input without any request: exactly one of `text` and `document_id`,
-    /// neither of them blank, and a `reference_date` formatted `YYYY-MM-DD`.
+    /// neither of them blank, `project_id` non-blank when set, and a `reference_date` formatted
+    /// `YYYY-MM-DD`.
     ///
     /// # Errors
     ///
@@ -102,6 +119,9 @@ impl CreateCitationCheckParams {
             (None, None) => return Err(invalid("send either `text` or `document_id`")),
             (Some(text), None) => require_text("text", text)?,
             (None, Some(document_id)) => require_text("document_id", document_id)?,
+        }
+        if let Some(project_id) = &self.project_id {
+            require_text("project_id", project_id)?;
         }
         check_date("reference_date", self.reference_date.as_deref())
     }
@@ -164,6 +184,42 @@ response_struct! {
         opt court: String,
         /// The decision date.
         opt date: String,
+        /// Optional neutral pointers to later decisions in the proceeding's instance chain.
+        /// Omitted when none are surfaced; absence carries no information in either direction.
+        opt procedural_outcomes: Vec<ProceduralOutcome>,
+        /// Caveat explaining the scope of `procedural_outcomes`, present alongside it.
+        opt procedural_outcome_note: String,
+    }
+}
+
+response_struct! {
+    /// An append-only, zero-PII `verify.klaracase.de` verification seal issued for a completed
+    /// citation check run when `issue_seal` is `true`.
+    VerificationSeal {
+        /// The public verification seal identifier.
+        req seal_id: String,
+        /// The public verification page URL on `verify.klaracase.de`.
+        opt verify_url: String,
+        /// The verification seal mode, for example `citation_check` or `mcp_corpus_only`.
+        opt mode: String,
+        /// Human-readable label for `mode`.
+        opt mode_label: String,
+        /// SHA-256 hex digest of the checked document text.
+        opt document_sha256: String,
+        /// Corpus snapshot date (`YYYY-MM-DD`) attested by the seal, when available.
+        opt corpus_snapshot_date: String,
+        /// RFC 3339 timestamp when the seal was issued.
+        opt issued_at: String,
+        /// Total distinct citations attested.
+        opt total_citations: u64,
+        /// Number of verified citations.
+        opt verified_count: u64,
+        /// Number of citations not found in the corpus.
+        opt not_found_count: u64,
+        /// Number of flagged citations (`discrepancy`, `ambiguous`, `unverifiable`).
+        opt flagged_count: u64,
+        /// Scope disclosure describing what the attestation covers.
+        opt scope_disclosure: String,
     }
 }
 
@@ -328,6 +384,8 @@ response_struct! {
         opt created_at: String,
         /// True when the payload was cut to fit the response budget.
         opt payload_truncated: bool,
+        /// Optional zero-PII `verify.klaracase.de` verification seal when `issue_seal` was `true`.
+        opt verification_seal: VerificationSeal,
         /// The API version of the answer.
         opt api_version: String,
         /// Link to the changelog.
@@ -415,6 +473,8 @@ impl<'a> CitationChecks<'a> {
             path: path.into(),
             wait: WaitParams::default(),
             reference_date: None,
+            issue_seal: None,
+            project_id: None,
         }
     }
 
@@ -468,6 +528,8 @@ pub struct CheckFileRequest<'a> {
     path: std::path::PathBuf,
     wait: WaitParams,
     reference_date: Option<String>,
+    issue_seal: Option<bool>,
+    project_id: Option<String>,
 }
 
 impl CheckFileRequest<'_> {
@@ -489,6 +551,18 @@ impl CheckFileRequest<'_> {
         self
     }
 
+    /// Whether to also issue a zero-PII `verify.klaracase.de` verification seal.
+    pub fn issue_seal(mut self, issue_seal: bool) -> Self {
+        self.issue_seal = Some(issue_seal);
+        self
+    }
+
+    /// Sets the optional workspace project UUID to link this run to.
+    pub fn project_id(mut self, project_id: impl Into<String>) -> Self {
+        self.project_id = Some(project_id.into());
+        self
+    }
+
     /// Reads the file, uploads it, waits until it is `ready` and checks it.
     ///
     /// The date and the file are checked before any request. If the wait ends in
@@ -502,6 +576,8 @@ impl CheckFileRequest<'_> {
     pub async fn send(self) -> Result<Response<CitationCheckRun>, Error> {
         let mut params = CreateCitationCheckParams::from_document("pending");
         params.reference_date = self.reference_date.clone();
+        params.issue_seal = self.issue_seal;
+        params.project_id = self.project_id.clone();
         self.client.checked(params.validate())?;
         let upload = UploadParams::from_path(&self.path)?;
 

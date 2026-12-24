@@ -14,6 +14,9 @@ use crate::types::{Jurisdiction, Lifecycle};
 
 /// Parameters of [`Norms::get`] and [`Norms::get_with`].
 ///
+/// REST v1 resolves a single `{reference}` from the path (`references` batching in `CONTRACT.md`
+/// is an MCP-only Scribe quirk and is not accepted on `GET /norms/{reference}`).
+///
 /// ```
 /// use klaracase::{GetNormParams, Jurisdiction};
 ///

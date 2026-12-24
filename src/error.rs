@@ -35,6 +35,18 @@ pub const STATUTE_CAP_CODE: &str = "statute_cap";
 /// (never retried).
 pub const EDITION_NOT_IN_FORCE_CODE: &str = "edition_not_in_force";
 
+/// The `code` of a 403 answer when the organization or OEM reseller disabled the endpoint's
+/// feature module (never retried).
+pub const FEATURE_DISABLED_BY_ORGANIZATION_CODE: &str = "feature_disabled_by_organization";
+
+/// The `code` of a 403 answer when the organization's plan lacks capability for the endpoint's
+/// feature module (never retried).
+pub const PLAN_REQUIRED_CODE: &str = "plan_required";
+
+/// The `code` of a 403 answer when a reseller tenant token calls a feature module that is not
+/// tenant-isolated (never retried).
+pub const RESELLER_TENANT_FORBIDDEN_CODE: &str = "reseller_tenant_forbidden";
+
 /// The `code` of [`Error::ClientValidation`].
 pub const CLIENT_VALIDATION_CODE: &str = "client_validation";
 
@@ -215,6 +227,13 @@ impl Problem {
         self.extra.get("required_ability").and_then(Value::as_str)
     }
 
+    /// The feature module slug named on a 403 `feature_disabled_by_organization`, `plan_required`
+    /// or `reseller_tenant_forbidden` refusal, when present.
+    #[must_use]
+    pub fn feature_module(&self) -> Option<&str> {
+        self.extra.get("feature_module").and_then(Value::as_str)
+    }
+
     /// The field errors of a 422 `validation_failed` answer: a map from field name to a list of
     /// messages.
     #[must_use]
@@ -330,8 +349,11 @@ pub enum Error {
     #[error("authentication failed: {0}")]
     Authentication(Box<Problem>),
 
-    /// HTTP 403. The token lacks an ability, or the organization or two-factor rules refuse it.
-    /// [`Problem::required_ability`] names the missing ability.
+    /// HTTP 403. The token lacks an ability, or the organization, plan, reseller tenant or
+    /// two-factor rules refuse the call (`token_ability_missing`,
+    /// `feature_disabled_by_organization`, `plan_required`, `reseller_tenant_forbidden`).
+    /// [`Problem::required_ability`] names a missing ability and [`Problem::feature_module`] names
+    /// a refused feature module. Never retried.
     #[error("permission denied: {0}")]
     Permission(Box<Problem>),
 

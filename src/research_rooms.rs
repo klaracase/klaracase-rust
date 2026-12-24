@@ -113,6 +113,9 @@ pub struct CreateResearchRoomParams {
     /// false (default): a preview that stores and charges nothing. true: store the room, ONLY after the user said yes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confirmed: Option<bool>,
+    /// Optional workspace project UUID to link this room to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub project_id: Option<String>,
 }
 
 impl CreateResearchRoomParams {
@@ -128,6 +131,7 @@ impl CreateResearchRoomParams {
             groups: None,
             curate: None,
             confirmed: None,
+            project_id: None,
         }
     }
 
@@ -141,6 +145,8 @@ impl CreateResearchRoomParams {
             text curate,
             /// Whether to store and pay for the room (`true`) or preview only (`false`).
             plain(bool) confirmed,
+            /// Sets the optional workspace project UUID to link this room to.
+            text project_id,
         }
     }
 
@@ -204,9 +210,13 @@ impl CreateResearchRoomParams {
     ///
     /// # Errors
     ///
-    /// [`Error::ClientValidation`] if the question is empty or blank.
+    /// [`Error::ClientValidation`] if `question` or `project_id` (when set) is blank.
     pub fn validate(&self) -> Result<(), Error> {
-        require_text("question", &self.question)
+        require_text("question", &self.question)?;
+        if let Some(project_id) = &self.project_id {
+            require_text("project_id", project_id)?;
+        }
+        Ok(())
     }
 
     pub(crate) fn to_body(&self) -> Value {

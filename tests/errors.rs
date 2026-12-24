@@ -5,7 +5,10 @@ mod common;
 use std::sync::Arc;
 use std::time::Duration;
 
-use klaracase::{EDITION_NOT_IN_FORCE_CODE, Error, Klaracase};
+use klaracase::{
+    EDITION_NOT_IN_FORCE_CODE, Error, FEATURE_DISABLED_BY_ORGANIZATION_CODE, Klaracase,
+    PLAN_REQUIRED_CODE, RESELLER_TENANT_FORBIDDEN_CODE,
+};
 use serde_json::{Value, json};
 
 use common::{FakeTime, MockResponse, MockServer};
@@ -53,6 +56,9 @@ async fn only_transient_errors_are_retryable() {
         (402, "insufficient_credits", false),
         (402, "token_limit_reached", false),
         (403, "token_ability_missing", false),
+        (403, FEATURE_DISABLED_BY_ORGANIZATION_CODE, false),
+        (403, PLAN_REQUIRED_CODE, false),
+        (403, RESELLER_TENANT_FORBIDDEN_CODE, false),
         (404, "not_found", false),
         (409, "document_unavailable", false),
         (422, "validation_failed", false),
@@ -376,5 +382,39 @@ async fn treaty_not_found_exposes_detail_code() {
         assert_eq!(error.status(), Some(404));
         assert_eq!(error.code(), Some("not_found"));
         assert_eq!(error.problem().unwrap().detail_code(), Some(detail_code));
+    }
+}
+
+#[tokio::test]
+async fn feature_module_refusals_are_403_permission_and_never_retried() {
+    for code in [
+        FEATURE_DISABLED_BY_ORGANIZATION_CODE,
+        PLAN_REQUIRED_CODE,
+        RESELLER_TENANT_FORBIDDEN_CODE,
+    ] {
+        let body = problem(403, code, json!({"feature_module": "research"}));
+        let server = MockServer::start(vec![MockResponse::json(403, &body)], true).await;
+        let time = FakeTime::new();
+        let client = Klaracase::builder()
+            .token("klc_your_token_here")
+            .base_url(server.base_url())
+            .max_retries(3)
+            .sleeper(Arc::new(time.clone()))
+            .clock(Arc::new(time))
+            .build()
+            .unwrap();
+
+        let error = client.norms().get("§ 535 BGB").await.unwrap_err();
+
+        assert_eq!(server.requests().len(), 1, "{code}: {error}");
+        assert!(matches!(error, Error::Permission(_)), "{code}: {error:?}");
+        assert!(!error.is_retryable(), "{code}");
+        assert_eq!(error.status(), Some(403), "{code}");
+        assert_eq!(error.code(), Some(code), "{code}");
+        assert_eq!(
+            error.problem().unwrap().feature_module(),
+            Some("research"),
+            "{code}"
+        );
     }
 }

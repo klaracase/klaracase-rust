@@ -33,7 +33,7 @@
     "attribution": "Quelle: Kraftfahrt-Bundesamt, Bundeseinheitlicher Tatbestandskatalog, 15.1 Auflage",
     "url": "https://www.kba.de/DE/Themen/ZentraleRegister/FAER/BT_KAT_OWI/btkat_node.html"
   },
-  "api_version": "0.125.0",
+  "api_version": "0.126.0",
   "changelog_url": "https://klaracase.de/docs/mcp/changelog",
   "credits": {
     "metered": true,

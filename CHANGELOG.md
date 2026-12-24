@@ -9,6 +9,16 @@ All notable changes to this crate are documented here. The format follows
 The first release is not tagged yet, so these entries describe 0.1.0 as a whole. The list ends with
 the changes made to the first draft.
 
+### Added for API 0.126.0
+
+- API 0.126.0: Feature-module 403 refusal codes (`FEATURE_DISABLED_BY_ORGANIZATION_CODE`, `PLAN_REQUIRED_CODE`, `RESELLER_TENANT_FORBIDDEN_CODE`), all mapped to `Error::Permission` and never retried, plus `Problem::feature_module()` helper.
+- API 0.126.0: `SearchDecisionsParams` and `SearchRequest` add `spruchkoerper`, `area`, and `sort` (`DecisionSort::Relevance` / `DecisionSort::MostCited` via `Open<DecisionSort>`). `DecisionSearchResults` adds optional `sort`; `DecisionHit`, `Decision`, and `MatchedDecision` add optional `procedural_outcomes` (`ProceduralOutcome`, `ProceduralOutcomeDecidedBy`) and `procedural_outcome_note`.
+- API 0.126.0: `GetDecisionParams` adds optional `passages_for` (1–5 claims, serialized as `passages_for[]` on GET) with `passage_for` and `passages_for` setters; `Decision` adds optional `passages_for` (`DecisionPassageClaimMatch`, `DecisionPassageMatch`) and `passages_for_note`. Documented official reporter citation support (`BVerfGE`, corroborated `BGHZ`/`BGHSt`/`BSGE`/`BAGE`/`BFHE`/`BVerwGE`/`BVerfGK`) on `Decisions::get` and `Decisions::get_with`.
+- API 0.126.0: `CoverageParams` adds folded facet query parameters `facet_field`, `facet_type`, `facet_norm` (validated as required when `facet_field` is `FacetField::CitedNorms`), and `facet_prefix` (trailing spaces preserved); `CorpusCoverage` adds optional typed facet fields for folded facet responses.
+- API 0.126.0: `CreateCitationCheckParams` and `CheckFileRequest` add optional `issue_seal` and `project_id`; `CitationCheckRun` adds optional `verification_seal` (`VerificationSeal`).
+- API 0.126.0: `CreateResearchRoomParams` adds optional `project_id`.
+- Fixtures and tests: sync `CONTRACT.md` and example JSON bodies from API contract 0.126.0; add error, validation, mock-server, schema, and round-trip tests.
+
 ### Added for API 0.125.0
 
 - API 0.123.0: `client.reference_values().search_tatbestandskatalog(params)` (`GET /reference-values/tatbestandskatalog`) and `client.reference_values().get_tatbestandskatalog(tbnr, params)` (`GET /reference-values/tatbestandskatalog/{tbnr}`) for the KBA Bundeseinheitlicher Tatbestandskatalog (BT-KAT-OWI), with `TatbestandskatalogSearchParams`, `TatbestandskatalogGetParams`, `TatbestandskatalogEntry`, `TatbestandskatalogFilters`, `TatbestandskatalogSource`, `TatbestandskatalogSearchResponse`, and `TatbestandskatalogShowResponse`.

@@ -37,7 +37,7 @@
   "links": {
     "self_url": "/api/v1/guidance/01a1af08-3e92-7003-a911-da35965dec12?section=R%204.5"
   },
-  "api_version": "0.125.0",
+  "api_version": "0.126.0",
   "changelog_url": "https://klaracase.de/docs/mcp/changelog",
   "credits": {
     "metered": true,

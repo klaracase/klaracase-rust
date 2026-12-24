@@ -6,10 +6,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use klaracase::{
-    Branch, CoverageParams, CreateResearchRoomParams, DocumentStatus, Error, FacetField,
-    FacetsParams, GetGuidanceParams, GetNormParams, Klaracase, Lifecycle, Open,
-    ResearchRoomConnection, SearchDecisionsParams, SearchType, Statute,
-    TatbestandskatalogGetParams, TatbestandskatalogSearchParams, UploadParams,
+    Branch, CoverageParams, CreateCitationCheckParams, CreateResearchRoomParams, DecisionSort,
+    DocumentStatus, Error, FacetField, FacetType, FacetsParams, GetDecisionParams,
+    GetGuidanceParams, GetNormParams, Klaracase, Lifecycle, Open, ResearchRoomConnection,
+    SearchDecisionsParams, SearchType, Statute, TatbestandskatalogGetParams,
+    TatbestandskatalogSearchParams, UploadParams,
 };
 use serde_json::{Value, json};
 
@@ -824,4 +825,310 @@ async fn corpus_coverage_keeps_deprecated_empty_sources_and_note() {
         server.requests()[0].query_pairs(),
         [("branch".to_owned(), "patent".to_owned())]
     );
+}
+
+#[tokio::test]
+async fn decisions_search_sends_spruchkoerper_area_and_sort_and_decodes_response() {
+    let mut body: Value = serde_json::from_str(SEARCH_BODY).unwrap();
+    body["sort"] = json!("most_cited");
+    body["results"][0]["procedural_outcomes"] = json!([
+        {
+            "state": "rechtsmittel_entschieden",
+            "pointer_de": "Rechtsmittel entschieden – siehe BGH, VIII ZR 271/17",
+            "rechtsmittel_outcome": "aufgehoben",
+            "outcome_source": "tenor_pattern",
+            "outcome_evidence": "Auf die Revision wird das Urteil aufgehoben.",
+            "decided_by": {
+                "artifact_id": "0193b0c7-1a2b-7c3d-8e4f-5a6b7c8d9e99",
+                "court": "BGH",
+                "date": "2018-04-11",
+                "aktenzeichen": "VIII ZR 271/17"
+            }
+        }
+    ]);
+    body["results"][0]["procedural_outcome_note"] = json!("Procedural fact only.");
+
+    let server = MockServer::start(vec![MockResponse::json(200, &body.to_string())], true).await;
+    let client = plain_client(&server);
+
+    let res = client
+        .decisions()
+        .search("Eigenbedarf Kündigung")
+        .spruchkoerper("VIII. Zivilsenat")
+        .area("Mietrecht")
+        .sort(DecisionSort::MostCited)
+        .send()
+        .await
+        .expect("search");
+
+    assert_eq!(res.sort, Some(Open::Known(DecisionSort::MostCited)));
+    let outcomes = res.results[0]
+        .procedural_outcomes
+        .as_ref()
+        .expect("procedural_outcomes");
+    assert_eq!(outcomes.len(), 1);
+    assert_eq!(
+        outcomes[0].state.as_deref(),
+        Some("rechtsmittel_entschieden")
+    );
+    assert_eq!(
+        outcomes[0].rechtsmittel_outcome.as_deref(),
+        Some("aufgehoben")
+    );
+    assert_eq!(
+        outcomes[0]
+            .decided_by
+            .as_ref()
+            .and_then(|d| d.aktenzeichen.as_deref()),
+        Some("VIII ZR 271/17")
+    );
+    assert_eq!(
+        res.results[0].procedural_outcome_note.as_deref(),
+        Some("Procedural fact only.")
+    );
+
+    assert_eq!(
+        server.requests()[0].query_pairs(),
+        [
+            ("query".to_owned(), "Eigenbedarf Kündigung".to_owned()),
+            ("spruchkoerper".to_owned(), "VIII. Zivilsenat".to_owned()),
+            ("area".to_owned(), "Mietrecht".to_owned()),
+            ("sort".to_owned(), "most_cited".to_owned()),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn decisions_get_sends_passages_for_array_and_supports_reporter_id() {
+    let mut body: Value = serde_json::from_str(DECISION_BODY).unwrap();
+    body["passages_for"] = json!([
+        {
+            "claim": "Menschenwürde schützt vor Abschuss",
+            "matches": [
+                {
+                    "rn_start": 119,
+                    "rn_end": 119,
+                    "section": "Gründe",
+                    "excerpt": "Die Garantie der Menschenwürde verbietet...",
+                    "matched_terms": ["menschenwürde", "abschuss"],
+                    "match_strength": "strong"
+                }
+            ]
+        }
+    ]);
+    body["passages_for_note"] = json!("Local lexical retrieval pointer.");
+
+    let server = MockServer::start(
+        vec![
+            MockResponse::json(200, DECISION_BODY),
+            MockResponse::json(200, &body.to_string()),
+        ],
+        false,
+    )
+    .await;
+    let client = plain_client(&server);
+
+    // Strictly optional: omitting passages_for sends no passages_for query parameter.
+    let plain = client
+        .decisions()
+        .get("BVerfGE 115, 118")
+        .await
+        .expect("get");
+    assert!(plain.passages_for.is_none());
+
+    let matched = client
+        .decisions()
+        .get_with(
+            "BVerfGE 115, 118",
+            GetDecisionParams::default()
+                .passage_for("Menschenwürde schützt vor Abschuss")
+                .passage_for("Luftsicherheitsgesetz Verfassungsmäßigkeit"),
+        )
+        .await
+        .expect("get_with");
+
+    let claims = matched.passages_for.as_ref().expect("passages_for");
+    assert_eq!(claims.len(), 1);
+    assert_eq!(claims[0].claim, "Menschenwürde schützt vor Abschuss");
+    assert_eq!(claims[0].matches.len(), 1);
+    assert_eq!(claims[0].matches[0].rn_start, Some(119));
+    assert_eq!(claims[0].matches[0].rn_end, Some(119));
+    assert_eq!(claims[0].matches[0].section.as_deref(), Some("Gründe"));
+    assert_eq!(claims[0].matches[0].match_strength, "strong");
+    assert_eq!(
+        claims[0].matches[0].matched_terms,
+        ["menschenwürde", "abschuss"]
+    );
+    assert_eq!(
+        matched.passages_for_note.as_deref(),
+        Some("Local lexical retrieval pointer.")
+    );
+
+    let requests = server.requests();
+    assert_eq!(requests[0].path, "/api/v1/decisions/BVerfGE%20115%2C%20118");
+    assert_eq!(requests[0].raw_query, None);
+    assert_eq!(requests[1].path, "/api/v1/decisions/BVerfGE%20115%2C%20118");
+    assert_eq!(
+        requests[1].query_pairs(),
+        [
+            (
+                "passages_for[]".to_owned(),
+                "Menschenwürde schützt vor Abschuss".to_owned()
+            ),
+            (
+                "passages_for[]".to_owned(),
+                "Luftsicherheitsgesetz Verfassungsmäßigkeit".to_owned()
+            ),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn corpus_coverage_sends_folded_facet_params_and_preserves_trailing_space() {
+    let server = MockServer::start(
+        vec![
+            MockResponse::json(200, FACETS_BODY),
+            MockResponse::json(200, FACETS_BODY),
+        ],
+        false,
+    )
+    .await;
+    let client = plain_client(&server);
+
+    let court_facets = client
+        .corpus()
+        .coverage(
+            CoverageParams::default()
+                .facet_field(FacetField::CourtName)
+                .facet_type(FacetType::Decision)
+                .facet_prefix("AG "),
+        )
+        .await
+        .expect("court facets");
+
+    assert_eq!(court_facets.field.as_deref(), Some("court_name"));
+    assert_eq!(
+        court_facets
+            .values
+            .as_ref()
+            .and_then(|v| v.get("BGH"))
+            .map(|c| c.value),
+        Some(90000)
+    );
+    assert!(court_facets.extra.is_empty());
+
+    client
+        .corpus()
+        .coverage(
+            CoverageParams::default()
+                .facet_field(FacetField::CitedNorms)
+                .facet_norm("§ 543 BGB"),
+        )
+        .await
+        .expect("cited_norms facets");
+
+    let requests = server.requests();
+    assert_eq!(requests[0].path, "/api/v1/corpus/coverage");
+    assert_eq!(
+        requests[0].raw_query.as_deref(),
+        Some("facet_field=court_name&facet_type=decision&facet_prefix=AG%20")
+    );
+    assert_eq!(
+        requests[1].query_pairs(),
+        [
+            ("facet_field".to_owned(), "cited_norms".to_owned()),
+            ("facet_norm".to_owned(), "§ 543 BGB".to_owned()),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn citation_checks_create_sends_issue_seal_and_project_id_and_decodes_seal() {
+    let mut body: Value = serde_json::from_str(CHECK_BODY).unwrap();
+    body["verification_seal"] = json!({
+        "seal_id": "seal_0193b0c7",
+        "verify_url": "https://verify.klaracase.de/s/seal_0193b0c7",
+        "mode": "citation_check",
+        "mode_label": "Citation check",
+        "document_sha256": "a".repeat(64),
+        "corpus_snapshot_date": "2026-12-24",
+        "issued_at": "2026-12-24T12:00:00+00:00",
+        "total_citations": 2,
+        "verified_count": 2,
+        "not_found_count": 0,
+        "flagged_count": 0,
+        "scope_disclosure": "Citation check attestation (zero-PII SHA-256 verification seal)."
+    });
+    body["findings"][0]["matched_decision"]["procedural_outcomes"] = json!([
+        {
+            "state": "rechtsmittel_entschieden",
+            "pointer_de": "Rechtsmittel entschieden – siehe BGH, 1 StR 185/01",
+            "rechtsmittel_outcome": "zurueckgewiesen",
+            "outcome_source": "tenor_pattern",
+            "outcome_evidence": "Die Revision wird verworfen."
+        }
+    ]);
+    body["findings"][0]["matched_decision"]["procedural_outcome_note"] =
+        json!("Procedural fact only.");
+
+    let server = MockServer::start(vec![MockResponse::json(200, &body.to_string())], true).await;
+    let client = plain_client(&server);
+
+    let project_uuid = "0193b0c6-3c4d-7e5f-8a60-7c8d9e0f1a2b";
+    let run = client
+        .citation_checks()
+        .create(
+            CreateCitationCheckParams::from_text("Siehe BGH 1 StR 185/01 und § 266 StGB.")
+                .issue_seal(true)
+                .project_id(project_uuid),
+        )
+        .await
+        .expect("create");
+
+    let seal = run.verification_seal.as_ref().expect("verification_seal");
+    assert_eq!(seal.seal_id, "seal_0193b0c7");
+    assert_eq!(
+        seal.verify_url.as_deref(),
+        Some("https://verify.klaracase.de/s/seal_0193b0c7")
+    );
+    assert_eq!(seal.corpus_snapshot_date.as_deref(), Some("2026-12-24"));
+    assert_eq!(seal.total_citations, Some(2));
+    assert_eq!(seal.verified_count, Some(2));
+    assert_eq!(seal.not_found_count, Some(0));
+    assert_eq!(seal.flagged_count, Some(0));
+    assert!(seal.extra.is_empty());
+
+    let matched = run.findings[0]
+        .matched_decision
+        .as_ref()
+        .expect("matched_decision");
+    assert_eq!(matched.procedural_outcomes.as_ref().map(Vec::len), Some(1));
+    assert_eq!(
+        matched.procedural_outcome_note.as_deref(),
+        Some("Procedural fact only.")
+    );
+
+    let req_body: Value = serde_json::from_slice(&server.requests()[0].body).unwrap();
+    assert_eq!(req_body["issue_seal"], true);
+    assert_eq!(req_body["project_id"], project_uuid);
+}
+
+#[tokio::test]
+async fn research_rooms_create_sends_project_id() {
+    let server = MockServer::start(vec![MockResponse::json(200, ROOM_BODY)], true).await;
+    let client = plain_client(&server);
+
+    let project_uuid = "0193b0c6-3c4d-7e5f-8a60-7c8d9e0f1a2b";
+    let params = CreateResearchRoomParams::new("Wann darf der Vermieter kündigen?")
+        .project_id(project_uuid)
+        .confirmed(false);
+
+    client
+        .research_rooms()
+        .create(params)
+        .await
+        .expect("create");
+
+    let body: Value = serde_json::from_slice(&server.requests()[0].body).unwrap();
+    assert_eq!(body["project_id"], project_uuid);
 }

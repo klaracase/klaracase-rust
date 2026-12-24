@@ -27,7 +27,7 @@ mod types;
 pub use citation_checks::{
     CheckFileRequest, CheckProgress, CheckScope, CitationCheckRun, CitationChecks,
     CreateCitationCheckParams, Evidence, Extraction, Finding, MatchedDecision, ReasonCount,
-    UniqueCitation,
+    UniqueCitation, VerificationSeal,
 };
 pub use client::{ClientBuilder, Klaracase};
 pub use common::{ApiBudget, Count, Credits, QueryExpansion, Snippet};
@@ -41,13 +41,15 @@ pub use datapackages::{
 pub use decisions::{
     AvailableRange, CitationEdge, CitationGraph, CitationPagination, CitationSource,
     CitationsParams, CitationsRequest, CorpusRef, Decision, DecisionHit, DecisionMetadata,
-    DecisionSearchResults, Decisions, GetDecisionParams, ReturnedRange, SearchDecisionsParams,
-    SearchRequest,
+    DecisionPassageClaimMatch, DecisionPassageMatch, DecisionSearchResults, Decisions,
+    GetDecisionParams, ProceduralOutcome, ProceduralOutcomeDecidedBy, ReturnedRange,
+    SearchDecisionsParams, SearchRequest,
 };
 pub use deprecation::{DeprecationNotice, reset_deprecation_guard};
 pub use documents::{CitationCheckDocuments, DocumentReceipt, UploadParams, WaitParams};
 pub use error::{
-    Candidate, EDITION_NOT_IN_FORCE_CODE, Error, Problem, STATUTE_CAP_CODE, VOLUME_CAP_CODE,
+    Candidate, EDITION_NOT_IN_FORCE_CODE, Error, FEATURE_DISABLED_BY_ORGANIZATION_CODE,
+    PLAN_REQUIRED_CODE, Problem, RESELLER_TENANT_FORBIDDEN_CODE, STATUTE_CAP_CODE, VOLUME_CAP_CODE,
 };
 pub use guidance::{
     GetGuidanceParams, Guidance, GuidanceEndpoint, GuidanceLinks, GuidanceSection, GuidanceVersion,

@@ -262,7 +262,7 @@ async fn main() {
 | Variant | When |
 |---|---|
 | `Authentication` | 401 |
-| `Permission` | 403. `Problem::required_ability()` names the missing ability. |
+| `Permission` | 403. `Problem::required_ability()` names a missing ability; `Problem::feature_module()` names a refused feature module. |
 | `NotFound` | 404 |
 | `Conflict` | 409 |
 | `Validation` | 422. `Problem::errors()` holds the field errors. |
@@ -457,7 +457,7 @@ Set `max_retries(0)` when a test expects the first error, so the test does not w
 
 ## Versioning
 
-This SDK is 0.x and tracks API release 0.125.0. Until 1.0, a minor version (0.1 to 0.2) may change the public surface, and a patch version (0.1.0 to 0.1.1) will not break your code. CI runs `cargo semver-checks` against the previous release tag to catch an accidental break. Every change is listed in [CHANGELOG.md](CHANGELOG.md). All Klaracase SDKs bump together when the API contract changes.
+This SDK is 0.x and tracks API release 0.126.0. Until 1.0, a minor version (0.1 to 0.2) may change the public surface, and a patch version (0.1.0 to 0.1.1) will not break your code. CI runs `cargo semver-checks` against the previous release tag to catch an accidental break. Every change is listed in [CHANGELOG.md](CHANGELOG.md). All Klaracase SDKs bump together when the API contract changes.
 
 ## Privacy
 

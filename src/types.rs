@@ -39,6 +39,16 @@ wire_enum! {
 }
 
 wire_enum! {
+    /// Result ordering for decision search.
+    DecisionSort {
+        /// Rank by relevance. The server default.
+        Relevance => "relevance",
+        /// Rank by inbound corpus citations, then prominence and date.
+        MostCited => "most_cited",
+    }
+}
+
+wire_enum! {
     /// A Gerichtsbarkeit (court jurisdiction). It is not a legal subject area.
     Branch {
         /// Ordinary courts.
